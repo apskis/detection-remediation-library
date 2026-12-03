@@ -1,0 +1,7 @@
+`drl_o365` Workload="Exchange" Operation IN ("New-InboxRule", "Set-InboxRule", "SoftDelete", "HardDelete", "MoveToDeletedItems")
+| eval kind=if(like(Operation, "%InboxRule"), "inbox_rule", "deletion")
+| eval detail=if(kind="inbox_rule", mvjoin('Parameters{}.Name', " ")." ".mvjoin('Parameters{}.Value', " "), mvjoin('AffectedItems{}.Subject', " | "))
+| where match(detail, "(?i)password|\bmfa\b|multi.?factor|security info|passkey|authenticator|verification code|new sign.?in")
+| where kind="deletion" OR match(detail, "(?i)DeleteMessage|MoveToFolder|SoftDeleteMessage")
+| stats count values(Operation) as operations values(detail) as details values(ClientIP) as client_ips min(_time) as first_seen by UserId kind
+| convert ctime(first_seen)

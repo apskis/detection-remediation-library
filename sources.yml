@@ -1,0 +1,127 @@
+# Source register. Every claim in an entry, actor or industry file cites one of these IDs.
+# Public sources only. No licensed feed content, no TLP AMBER or RED material.
+# Admiralty grades follow the Helix case study.
+
+helix_case_study:
+  title: "Helix (CORDIAL SPIDER, UNC6671): How a Vishing Crew Steals SaaS Data"
+  publisher: April Parker
+  date: 2026-12
+  url: https://www.aparker.me/investigations/helix
+  kind: case_study
+gtig_2026_blackfile:
+  title: "Welcome to BlackFile: Inside a Vishing Extortion Operation"
+  publisher: Google GTIG
+  date: 2026-05-15
+  url: https://cloud.google.com/blog/topics/threat-intelligence/blackfile-vishing-extortion-operation
+  kind: threat_report
+  admiralty: A2
+gtig_2026_unc6671:
+  title: "UNC6671 Rebrands: Multi-Brand Vishing Extortion Targets Financial Services and Enterprise Cloud Environments"
+  publisher: Google GTIG
+  date: 2026-08-06
+  url: https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments
+  kind: threat_report
+  admiralty: A2
+unit42_2026_blackfile:
+  title: "Extortion in the Enterprise: Defending Against BlackFile Attacks"
+  publisher: Unit 42 / RH-ISAC
+  date: 2026-04-23
+  url: https://rhisac.org/threat-intelligence/extortion-in-the-enterprise-defending-against-blackfile-attacks/
+  kind: threat_report
+  admiralty: B2
+crowdstrike_2026_cordial_spider:
+  title: "Defending Against CORDIAL SPIDER and SNARKY SPIDER with Falcon Shield"
+  publisher: CrowdStrike
+  date: 2026-04-30
+  url: https://www.crowdstrike.com/en-us/blog/defending-against-cordial-spider-and-snarky-spider-with-falcon-shield
+  kind: threat_report
+  admiralty: A2
+okta_2026_kits_adapt:
+  title: "Phishing kits adapt to the script of callers"
+  publisher: Okta
+  date: 2026-01-22
+  url: https://www.okta.com/en-au/blog/threat-intelligence/phishing-kits-adapt-to-the-script-of-callers/
+  kind: threat_report
+  admiralty: A2
+okta_2026_work_panel:
+  title: "Behind the scenes of a vishing operation"
+  publisher: Okta
+  date: 2026-07-28
+  url: https://www.okta.com/en-au/blog/threat-intelligence/behind-the-scenes-of-a-vishing-operation/
+  kind: threat_report
+  admiralty: A2
+okta_2026_entra_passkey:
+  title: "Vishing actors target Entra passkey enrollment"
+  publisher: Okta
+  date: 2026-07-05
+  url: https://www.okta.com/blog/threat-intelligence/vishing-actors-target-microsoft-entra-passkey-enrollment-/
+  kind: threat_report
+  admiralty: A2
+guidepoint_2026_falcon:
+  title: "Bird Watching: Characterizing the Infrastructure and Behavior of Falcon-branded Extortion Operations"
+  publisher: GuidePoint
+  date: 2026-08-11
+  url: https://www.guidepointsecurity.com/blog/characterizing-infrastructure-behavior-falcon-branded-extortion/
+  kind: threat_report
+  admiralty: B2
+hhs_hc3_2024_help_desk:
+  title: "Social Engineering Attacks Targeting IT Help Desks in the Health Sector"
+  publisher: HHS HC3
+  date: 2024-04-03
+  url: https://www.hhs.gov/sites/default/files/help-desk-social-engineering-sector-alert-tlpclear.pdf
+  kind: government_advisory
+  admiralty: A2
+push_2026_phishing_panel:
+  title: "We infiltrated a criminal phishing panel: here's what we found"
+  publisher: Push Security
+  date: 2026-05-07
+  url: https://pushsecurity.com/blog/inside-criminal-phishing-panel
+  kind: threat_report
+  admiralty: B2
+reliaquest_2026_helix:
+  title: "Helix, a New Name in the Data Extortion Ecosystem?"
+  publisher: ReliaQuest
+  date: 2026-07-10
+  url: https://reliaquest.com/blog/threat-spotlight-helix-new-name-in-data-extortion-ecosystem
+  kind: threat_report
+  admiralty: B2
+unit42_2026_dialing_for_data:
+  title: "Dialing for Data: Inside the Com's High-Profile Heists"
+  publisher: Unit 42
+  date: 2026-11-20
+  url: https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/
+  kind: threat_report
+  admiralty: A2
+cyberscoop_2026_speedrunning:
+  title: "Two new extortion crews are speedrunning the Scattered Spider playbook"
+  publisher: CyberScoop
+  date: 2026-04-30
+  url: https://cyberscoop.com/crowdstrike-cordial-spider-snarky-spider-extortion-attacks/
+  kind: threat_report
+  admiralty: C2
+
+# Vendor documentation used to confirm log fields and event names.
+ms_entra_audit_activities:
+  title: "Microsoft Entra audit log categories and activities"
+  publisher: Microsoft Learn
+  date: 2026-12-03
+  url: https://learn.microsoft.com/entra/identity/monitoring-health/reference-audit-activities
+  kind: vendor_documentation
+ms_signinlogs_table:
+  title: "SigninLogs table reference (AuthenticationProtocol)"
+  publisher: Microsoft Learn
+  date: 2026-12-03
+  url: https://learn.microsoft.com/azure/azure-monitor/reference/tables/signinlogs
+  kind: vendor_documentation
+ms_purview_audit_search:
+  title: "Get started with auditing solutions (SearchQueryInitiatedSharePoint)"
+  publisher: Microsoft Learn
+  date: 2026-12-03
+  url: https://learn.microsoft.com/purview/audit-get-started
+  kind: vendor_documentation
+ms_entra_device_code_flow:
+  title: "Block authentication flows with Conditional Access policy (device code flow)"
+  publisher: Microsoft Learn
+  date: 2026-12-03
+  url: https://learn.microsoft.com/entra/identity/conditional-access/policy-block-authentication-flows
+  kind: vendor_documentation

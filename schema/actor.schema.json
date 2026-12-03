@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Threat actor profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "updated", "summary", "motivation", "attribution_confidence", "aliases", "industries", "procedures", "sources"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "name": {"type": "string"},
+    "updated": {"type": "string", "format": "date"},
+    "summary": {"type": "string"},
+    "motivation": {"enum": ["financial", "espionage", "hacktivism", "destruction", "mixed", "unknown"]},
+    "attribution_confidence": {"enum": ["low", "moderate", "high"]},
+    "case_study": {"type": "string"},
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "type", "tracked_by", "relationship", "sources"],
+        "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "tracked_by": {"type": "string"}, "relationship": {"type": "string"}, "sources": {"type": "array", "items": {"type": "string"}}}
+      }
+    },
+    "industries": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["industry", "evidence", "last_observed", "sources"],
+        "properties": {
+          "industry": {"type": "string"},
+          "subsectors": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"enum": ["named_target", "adjacent", "lure_only"]},
+          "note": {"type": "string"},
+          "last_observed": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}(-[0-9]{2})?$"},
+          "sources": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        }
+      }
+    },
+    "procedures": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["stage", "description", "attack", "coverage", "sources"],
+        "properties": {
+          "stage": {"type": "string"},
+          "description": {"type": "string"},
+          "attack": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"}},
+          "coverage": {"enum": ["detected", "remediation_only", "gap"]},
+          "entries": {"type": "array", "items": {"type": "string"}},
+          "gap_note": {"type": "string"},
+          "sources": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        }
+      }
+    },
+    "sources": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  }
+}

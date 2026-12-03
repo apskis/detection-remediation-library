@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Industry profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "updated", "summary", "subsectors", "crown_jewels", "common_platforms", "actors"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "name": {"type": "string"},
+    "updated": {"type": "string", "format": "date"},
+    "summary": {"type": "string"},
+    "subsectors": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {"id": {"type": "string", "pattern": "^[a-z0-9_]+$"}, "name": {"type": "string"}, "note": {"type": "string"}}}
+    },
+    "crown_jewels": {"type": "array", "items": {"type": "string"}},
+    "common_platforms": {"type": "array", "items": {"type": "string"}},
+    "actors": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["actor", "relevance", "why"],
+        "properties": {"actor": {"type": "string"}, "relevance": {"enum": ["high", "medium", "low"]}, "why": {"type": "string"}}
+      }
+    }
+  }
+}

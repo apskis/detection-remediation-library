@@ -1,0 +1,29 @@
+title: SharePoint Search for Sensitive Data Keywords
+id: 4f18a5e2-8a61-4b8b-a83f-408bb78be5e1
+status: experimental
+description: >
+  A SharePoint search query contained sensitive data keywords. Vishing extortion crews tracked as UNC6671 and
+  CORDIAL SPIDER search for strings such as "confidential" and "SSN" before bulk exfiltration.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/blackfile-vishing-extortion-operation
+  - https://www.crowdstrike.com/en-us/blog/defending-against-cordial-spider-and-snarky-spider-with-falcon-shield
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.collection
+  - attack.t1213.002
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    Operation: SearchQueryInitiatedSharePoint
+    QueryText|contains:
+      - confidential
+      - ssn
+      - social security
+  condition: selection
+falsepositives:
+  - Legal, privacy, HR and compliance staff
+level: medium

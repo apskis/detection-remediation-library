@@ -1,0 +1,32 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Validate library
+        run: python tools/validate.py
+      - name: List Sigma rule files
+        id: sigma
+        run: |
+          echo "files=$(cd tools && python -c "from lib import load_library; l=load_library(); print(' '.join(str(e['_dir']/f) for e in l['entries'].values() for f in e['detect']['sigma']))")" >> "$GITHUB_OUTPUT"
+      - name: Sigma check
+        run: sigma check --fail-on-error --fail-on-issues ${{ steps.sigma.outputs.files }}
+      - name: Sigma convert to Splunk
+        run: sigma convert -t splunk --without-pipeline ${{ steps.sigma.outputs.files }}
+      - name: Build bundle
+        run: python tools/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle
+          path: dist/*.zip

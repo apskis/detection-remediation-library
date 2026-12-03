@@ -1,0 +1,44 @@
+id: phishing_kit_backend_beacon
+title: Browser polling a live relay phishing kit backend
+status: experimental
+created: 2026-12-03
+updated: 2026-12-03
+behavior: >
+  While the victim sits on the phishing page, a small script posts a JSON heartbeat to one PHP file every few seconds
+  and checks for an operator redirect, so the operator can steer the page in step with the caller. Captured values are
+  sent to a separate PHP endpoint.
+discriminator: >
+  Regular POSTs (one every 1 to 6 seconds, low jitter) from one client to the same PHP path on one host, or any request
+  to the known backend file name api_FyekIDWY.php. The file name has held since at least August 2026; the reply size
+  and ETag changed in November, so ETag based rules from earlier reporting may no longer match.
+attack: [T1557, T1566.004]
+log_sources:
+  - platform: Web proxy or secure web gateway
+    log: HTTP request logs (CIM Web)
+    events: [POST to *.php]
+    note: Some cloud proxies sample or collapse repeated requests; check that every POST is logged before relying on the timing logic.
+detect:
+  d3fend: [D3-NTSA, D3-CSPP, D3-URA]
+  sigma: [phishing_kit_backend_beacon.yml]
+  spl:
+    - {name: "DRL: Phishing kit backend heartbeat", file: phishing_kit_backend_beacon.spl, schedule: "*/10 * * * *", earliest: "-15m"}
+  tuning:
+    - Restrict to domains registered in the last 30 days if you have a domain age enrichment; kit roots go live within minutes of registration.
+    - The /j.php rule alone is noisy because the name is generic; keep it low severity unless it pairs with the heartbeat.
+  false_positives:
+    - Chat widgets and dashboards that poll a PHP endpoint on a timer.
+  triage:
+    - Identify the user on the source host and check their identity provider logs for a sign in from a new address within minutes of the first heartbeat.
+remediate:
+  contain:
+    - {action: "Block the kit domain at the proxy and DNS", owner: SOC, d3fend: [D3-DNSDL, D3-OTF]}
+    - {action: "Reset the user's credentials, remove any factor added since the first heartbeat, and revoke sessions", owner: Incident response, d3fend: [D3-CE, D3-ST]}
+  harden:
+    - {action: "Enforce phishing resistant MFA so a relayed sign in fails at the origin check", owner: Identity engineering, d3fend: [D3-MFA], sources: [gtig_2026_unc6671]}
+    - {action: "Block newly registered domains at the proxy for categories outside business need", owner: Network security, d3fend: [D3-DNRA]}
+actors: [helix]
+industries: [life_sciences]
+sources: [push_2026_phishing_panel, guidepoint_2026_falcon, okta_2026_kits_adapt, okta_2026_work_panel, helix_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; timing logic built from the published kit behavior, not yet run against proxy data.

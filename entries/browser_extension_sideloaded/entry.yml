@@ -1,0 +1,45 @@
+id: browser_extension_sideloaded
+title: Browser extension loaded from outside the store, or contact with the Helix extension host
+status: experimental
+created: 2026-12-03
+updated: 2026-12-03
+behavior: >
+  The actor gets the victim to install an extension posing as Google Chrome, served from oskeysetup[.]com. It steals
+  cookies and Microsoft and Google session tokens, logs keystrokes, reads login QR codes and gives remote control
+  through the DevTools protocol.
+discriminator: >
+  A Chromium browser started with a command line that loads an unpacked extension, outside developer and test
+  automation hosts; or any DNS or proxy contact with the published extension host. Public reporting does not state
+  exactly how the extension is installed, so the process rule covers one common sideloading method, not every path.
+attack: [T1176.001, T1539]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: [chrome.exe, msedge.exe, brave.exe with a load extension switch]
+  - platform: DNS or web proxy
+    log: DNS queries or HTTP requests
+    events: [oskeysetup.com]
+detect:
+  d3fend: [D3-PSA, D3-SWI, D3-DNRA]
+  sigma: [browser_extension_sideloaded.yml]
+  spl:
+    - {name: "DRL: Chromium browser loading unpacked extension", file: browser_load_extension_cmdline.spl, schedule: "*/30 * * * *", earliest: "-60m"}
+    - {name: "DRL: Contact with Helix extension host", file: helix_extension_host_contact.spl, schedule: "*/30 * * * *", earliest: "-60m"}
+  tuning:
+    - Exclude developer workstations and test automation (chromedriver, Playwright, Puppeteer) by host group, not by parent process name alone.
+  false_positives:
+    - Browser test automation and extension developers.
+  triage:
+    - Pull the extension ID and manifest from the profile's Extensions folder and check whether its name claims to be Google Chrome.
+remediate:
+  contain:
+    - {action: "Remove the extension, isolate the host, and revoke the user's Microsoft and Google sessions because cookies and tokens were exposed", owner: Incident response, d3fend: [D3-ST, D3-CR]}
+  harden:
+    - {action: "Allow only managed browser extensions through browser policy (ExtensionInstallAllowlist with a default block) and disable developer mode", owner: Endpoint engineering, d3fend: [D3-ACH, D3-EAL], sources: [unit42_2026_dialing_for_data]}
+    - {action: "Keep an inventory of installed extensions across the fleet and review new ones weekly", owner: Endpoint engineering, d3fend: [D3-SWI]}
+actors: [helix]
+industries: [life_sciences]
+sources: [unit42_2026_dialing_for_data, helix_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; not yet run against endpoint data. The extension host is a published indicator and may already be offline.

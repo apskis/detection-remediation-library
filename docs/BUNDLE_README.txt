@@ -1,0 +1,30 @@
+Detection and Remediation Library v{version}
+Life sciences threat actors: detections in Sigma and Splunk SPL, each paired with its remediation.
+
+WHAT IS IN HERE
+  sigma/                  Sigma rules (status experimental). Some files hold correlation rules with their base rules.
+  splunk/savedsearches.conf  Every SPL search as a saved search. All ship disabled.
+  splunk/macros.conf      Data source macros (drl_okta, drl_o365, drl_entra_signin, ...). Edit these first.
+  splunk/lookups/         drl_device_code_allowlist.csv, used by the device code search.
+  splunk/spl/             The same searches as plain .spl files, to paste into the search bar.
+  navigator/              ATT&CK Navigator layers: one per actor, one per industry. Green is detected,
+                          amber is remediation only, red is a planned gap.
+  library.json            Everything: entries, remediation, owners, actors, industries, sources.
+  library.csv             One row per entry, for a spreadsheet.
+
+SPLUNK INSTALL
+  1. Copy macros.conf, savedsearches.conf and lookups/ into an app, for example
+     $SPLUNK_HOME/etc/apps/drl/local/ and $SPLUNK_HOME/etc/apps/drl/lookups/.
+  2. Edit macros.conf so each macro points at your index and sourcetype.
+  3. Run each search by hand over a few days of data, tune thresholds, then enable it.
+
+SIGMA
+  Convert with sigma-cli, for example:  sigma convert -t splunk -p splunk_windows sigma/
+  The hand written SPL in splunk/ is preferred for correlations, because it keeps event order and sliding windows.
+
+STATUS
+  Every rule is syntax checked and converts cleanly. None has been run against production data yet; see the
+  validation field of each entry in library.json. Treat thresholds as starting points.
+
+SOURCES
+  Public reporting only. Each entry lists its sources in library.json.
