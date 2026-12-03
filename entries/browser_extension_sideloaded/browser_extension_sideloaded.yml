@@ -1,0 +1,55 @@
+title: Chromium Browser Started With an Unpacked Extension
+id: 0cd0345b-0af4-41e4-85e9-836dd289d352
+status: experimental
+description: >
+  A Chromium based browser was launched with a command line that loads an unpacked extension. Malicious extensions
+  posing as Google Chrome have been used by the Helix (CL-CRI-1192) cluster to steal sessions and control browsers.
+references:
+  - https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1176.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith:
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\brave.exe'
+    CommandLine|contains: '--load-extension'
+  filter_automation:
+    ParentImage|endswith:
+      - '\chromedriver.exe'
+      - '\msedgedriver.exe'
+  condition: selection and not filter_automation
+falsepositives:
+  - Extension developers and browser test automation
+level: medium
+---
+title: DNS Query for Helix Browser Extension Host
+id: 20116243-37e5-4090-bb27-223e77e486ee
+status: experimental
+description: A DNS query for oskeysetup.com, which Unit 42 reports served a credential stealing extension posing as Google Chrome.
+references:
+  - https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1176.001
+  - detection.threat-hunting
+logsource:
+  category: dns_query
+detection:
+  selection:
+    QueryName|endswith: 'oskeysetup.com'
+  condition: selection
+falsepositives:
+  - Security researchers
+level: high

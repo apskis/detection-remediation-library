@@ -1,0 +1,6 @@
+`drl_entra_signin` properties.authenticationProtocol="deviceCode" properties.status.errorCode=0
+| rename properties.userPrincipalName as user, properties.ipAddress as src_ip, properties.appDisplayName as app, properties.deviceDetail.isCompliant as compliant, properties.deviceDetail.operatingSystem as os, properties.location.countryOrRegion as country
+| where isnull(compliant) OR compliant!="true"
+| search NOT [| inputlookup drl_device_code_allowlist.csv | fields user]
+| stats min(_time) as first_seen max(_time) as last_seen count values(src_ip) as src_ip values(country) as country values(app) as app values(os) as os by user
+| convert ctime(first_seen) ctime(last_seen)

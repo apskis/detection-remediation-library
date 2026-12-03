@@ -1,0 +1,4 @@
+(`drl_dns` query="*oskeysetup.com") OR (`drl_proxy` url="*oskeysetup.com*")
+| eval indicator="oskeysetup.com"
+| stats count min(_time) as first_seen values(user) as user values(query) as query values(url) as url by src indicator
+| convert ctime(first_seen)

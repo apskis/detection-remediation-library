@@ -1,0 +1,47 @@
+id: mfa_method_removed_then_registered
+title: MFA methods removed or reset, then a new method registered within the hour (Okta and Entra ID)
+status: experimental
+created: 2026-12-03
+updated: 2026-12-03
+behavior: >
+  The operator removes the victim's existing MFA devices, or talks the help desk into resetting them, and then
+  registers its own device so the victim cannot approve or deny later sign ins.
+discriminator: >
+  A factor deactivation or full reset followed within 60 minutes by a new registration for the same user.
+  Most legitimate device changes add the new device before removing the old one.
+attack: [T1098.005, T1556.006]
+log_sources:
+  - platform: Okta
+    log: System Log
+    events: [user.mfa.factor.deactivate, user.mfa.factor.reset_all, user.mfa.factor.activate]
+  - platform: Microsoft Entra ID
+    log: Audit logs (category UserManagement)
+    events: [User deleted security info, Admin deleted security info, User registered security info]
+    note: Activity names confirmed against Microsoft's audit activity reference.
+detect:
+  d3fend: [D3-UBA, D3-ANET]
+  sigma: [mfa_method_removed_then_registered.yml]
+  spl:
+    - {name: "DRL: Okta MFA factors reset then new factor enrolled", file: okta_mfa_reset_then_enrolled.spl, schedule: "*/30 * * * *", earliest: "-90m"}
+    - {name: "DRL: Entra security info deleted then registered", file: entra_security_info_deleted_then_registered.spl, schedule: "*/30 * * * *", earliest: "-90m"}
+  tuning:
+    - Treat resets performed by help desk accounts as higher risk, since vishing crews target the help desk.
+    - Suppress for accounts in an approved device migration list, kept as a lookup with an end date.
+  false_positives:
+    - Planned device swaps where the user removes the old phone first.
+  triage:
+    - Identify who performed the reset, and if it was the help desk, pull the ticket and the callback record.
+    - Check the device, platform and IP of the new registration against what the organization issues.
+remediate:
+  contain:
+    - {action: "Remove the new method, restore known good methods, and clear all sessions and refresh tokens", owner: Identity operations, d3fend: [D3-CE, D3-ST]}
+  harden:
+    - {action: "Help desk verifies identity by calling back the number on record, or in person or by manager verification, before any MFA reset", owner: Help desk, d3fend: [D3-AA], sources: [hhs_hc3_2024_help_desk]}
+    - {action: "Enforce phishing resistant MFA so a relayed session cannot complete enrollment", owner: Identity engineering, d3fend: [D3-MFA], sources: [gtig_2026_unc6671]}
+    - {action: "Alert the user on a second channel (manager or personal email on record) whenever all factors are reset", owner: Identity engineering, d3fend: [D3-ACH]}
+actors: [helix]
+industries: [life_sciences]
+sources: [crowdstrike_2026_cordial_spider, gtig_2026_blackfile, ms_entra_audit_activities, helix_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Okta or Entra data.

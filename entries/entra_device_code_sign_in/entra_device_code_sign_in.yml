@@ -1,0 +1,31 @@
+title: Entra ID Successful Device Code Sign In From Unmanaged Device
+id: 7b0c2b3e-8aeb-49da-beae-7f5c12073e55
+status: experimental
+description: >
+  A successful sign in used the OAuth device code flow from a device that is not compliant. Vishing crews such as
+  Helix have talked victims into entering a device code at the real Microsoft sign in page.
+references:
+  - https://reliaquest.com/blog/threat-spotlight-helix-new-name-in-data-extortion-ecosystem
+  - https://learn.microsoft.com/entra/identity/conditional-access/policy-block-authentication-flows
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1528
+  - attack.initial-access
+  - attack.t1566.004
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection:
+    AuthenticationProtocol: deviceCode
+    ResultType: 0
+  filter_compliant:
+    DeviceDetail.isCompliant: 'true'
+  condition: selection and not filter_compliant
+falsepositives:
+  - Teams Rooms and shared devices
+  - Administrators using command line tools that rely on device code flow
+level: medium

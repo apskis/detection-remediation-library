@@ -1,0 +1,57 @@
+title: SharePoint File Access by Scripting Client
+id: 6db2b7f2-f218-44c9-8686-15f5004064d2
+name: drl_m365_sharepoint_scripted_file_access
+status: experimental
+description: Base rule for the correlation below. A SharePoint or OneDrive file was accessed or downloaded by a scripting client.
+author: April Parker
+date: 2026-12-03
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    Workload:
+      - SharePoint
+      - OneDrive
+    Operation:
+      - FileAccessed
+      - FileDownloaded
+      - FileSyncDownloadedFull
+    UserAgent|contains:
+      - python-requests
+      - WindowsPowerShell
+      - 'curl/'
+      - Go-http-client
+  condition: selection
+level: low
+---
+title: Bulk SharePoint File Access by Scripting Client
+id: b9c0bebe-e5c6-47c1-8eca-ccea4afc1836
+status: experimental
+description: >
+  At least 50 SharePoint or OneDrive file access or download events in 15 minutes from one user with a scripting user
+  agent. Covers FileAccessed as well as FileDownloaded because vishing extortion crews have shifted to access events.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/blackfile-vishing-extortion-operation
+  - https://reliaquest.com/blog/threat-spotlight-helix-new-name-in-data-extortion-ecosystem
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.collection
+  - attack.t1530
+  - attack.t1213.002
+  - attack.exfiltration
+  - attack.t1567.002
+correlation:
+  type: event_count
+  rules:
+    - drl_m365_sharepoint_scripted_file_access
+  group-by:
+    - UserId
+  timespan: 15m
+  condition:
+    gte: 50
+falsepositives:
+  - Migration and backup tooling written in Python or PowerShell
+level: high

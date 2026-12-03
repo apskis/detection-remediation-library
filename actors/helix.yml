@@ -1,0 +1,108 @@
+id: helix
+name: Helix
+updated: 2026-12-03
+summary: >
+  Extortion brand likely operated by the cybercriminal cluster tracked as UNC6671 and CORDIAL SPIDER.
+  Uses help desk style vishing and live phishing pages to capture credentials and sessions, enrolls its
+  own MFA device, then takes data from Microsoft 365 and connected SaaS such as Salesforce with scripts.
+  Healthcare and medical device organizations are in its observed target set.
+motivation: financial
+attribution_confidence: moderate
+case_study: https://www.aparker.me/investigations/helix
+
+aliases:
+  - {name: UNC6671, type: cluster, tracked_by: Google, relationship: "Common group affiliated with the BlackFile, Redact, Pink, Helix and Falcon brands", sources: [gtig_2026_unc6671]}
+  - {name: CORDIAL SPIDER, type: cluster, tracked_by: CrowdStrike, relationship: "Reported as also tracked as UNC6671", sources: [crowdstrike_2026_cordial_spider, cyberscoop_2026_speedrunning]}
+  - {name: CL-CRI-1192, type: cluster, tracked_by: Unit 42, relationship: "The Helix activity; tied to UNC6671", sources: [unit42_2026_dialing_for_data]}
+  - {name: CL-CRI-1116, type: cluster, tracked_by: Unit 42, relationship: "Predecessor BlackFile and Redact activity, tracked separately from Helix", sources: [unit42_2026_blackfile, unit42_2026_dialing_for_data]}
+  - {name: O-UNC-045, type: cluster, tracked_by: Okta, relationship: "Operates the Work Panel console; mapped to UNC6671 by GuidePoint", sources: [okta_2026_work_panel, guidepoint_2026_falcon]}
+  - {name: BlackFile, type: extortion_brand, tracked_by: "Google, Unit 42", relationship: "Predecessor brand", sources: [gtig_2026_blackfile, gtig_2026_unc6671]}
+  - {name: "Redact, Pink, Falcon", type: extortion_brand, tracked_by: Google, relationship: "Sibling brands sharing infrastructure and victimology; Okta tracks the Pink operator separately", sources: [gtig_2026_unc6671, okta_2026_entra_passkey]}
+
+industries:
+  - industry: life_sciences
+    subsectors: [healthcare_delivery, medical_devices]
+    evidence: named_target
+    note: Healthcare and medical device organizations are in the reported target set.
+    last_observed: 2026-08
+    sources: [gtig_2026_unc6671, guidepoint_2026_falcon]
+  - industry: life_sciences
+    subsectors: [biopharma, biotech]
+    evidence: lure_only
+    note: >
+      Public kit family lure pages name pharmaceutical, biotech and medical device companies. The panel is
+      shared by several groups, so these pages show targeting by the kit family, not confirmed Helix operations.
+    last_observed: 2026-11
+    sources: [helix_case_study]
+
+procedures:
+  - stage: Initial access
+    description: Caller poses as IT or the target's manager and walks the employee through an urgent MFA or passkey setup, sometimes spoofing the real help desk number.
+    attack: [T1566.004]
+    coverage: remediation_only
+    gap_note: The call itself leaves no telemetry the organization controls. Covered by help desk callback and phishing resistant MFA in the harden steps of the entries below.
+    entries: [okta_mfa_enrolled_after_failed_challenge, mfa_method_removed_then_registered]
+    sources: [gtig_2026_blackfile, gtig_2026_unc6671, hhs_hc3_2024_help_desk]
+  - stage: Credential relay
+    description: Live phishing kit relays the credentials and MFA approval to the real identity provider while the caller talks.
+    attack: [T1557]
+    coverage: detected
+    entries: [phishing_kit_backend_beacon]
+    sources: [gtig_2026_blackfile, push_2026_phishing_panel, guidepoint_2026_falcon, helix_case_study]
+  - stage: Credential relay (device code variant)
+    description: Victim is talked into entering a device code at the real Microsoft sign in page, so no password is typed into a fake page.
+    attack: [T1528]
+    coverage: detected
+    entries: [entra_device_code_sign_in]
+    sources: [reliaquest_2026_helix]
+  - stage: Persistence
+    description: Operator registers an attacker controlled MFA device straight away, often after removing the existing ones.
+    attack: [T1098.005]
+    coverage: detected
+    entries: [okta_mfa_enrolled_after_failed_challenge, mfa_method_removed_then_registered]
+    sources: [gtig_2026_blackfile, crowdstrike_2026_cordial_spider]
+  - stage: Session theft
+    description: Captured FedAuth and other session cookies are replayed so files stream to actor infrastructure.
+    attack: [T1550.004]
+    coverage: gap
+    gap_note: Planned. Needs session ID correlation between sign in and SharePoint audit records.
+    sources: [gtig_2026_blackfile]
+  - stage: Browser extension
+    description: A credential stealing extension posing as Google Chrome, served from oskeysetup[.]com, steals cookies and tokens and gives remote control.
+    attack: [T1176.001, T1539]
+    coverage: detected
+    entries: [browser_extension_sideloaded]
+    sources: [unit42_2026_dialing_for_data]
+  - stage: Discovery
+    description: Searches internal content for strings such as "confidential" and "SSN".
+    attack: [T1213.002]
+    coverage: detected
+    entries: [sharepoint_sensitive_keyword_search]
+    sources: [gtig_2026_blackfile, unit42_2026_blackfile, crowdstrike_2026_cordial_spider]
+  - stage: Exfiltration
+    description: Python and PowerShell scripts pull files through SaaS APIs; later intrusions log FileAccessed rather than FileDownloaded.
+    attack: [T1530, T1567.002]
+    coverage: detected
+    entries: [sharepoint_bulk_access_scripted_client]
+    sources: [gtig_2026_blackfile, gtig_2026_unc6671, reliaquest_2026_helix]
+  - stage: Defense evasion
+    description: Deletes password reset confirmations and alerts about MFA changes.
+    attack: [T1070.008, T1564.008]
+    coverage: detected
+    entries: [mailbox_security_notice_suppression]
+    sources: [gtig_2026_unc6671, crowdstrike_2026_cordial_spider]
+  - stage: Defense evasion (network)
+    description: Routes traffic through residential proxy networks.
+    attack: [T1090.002]
+    coverage: gap
+    gap_note: Planned. Needs an IP enrichment source for residential proxy and commercial VPN ranges.
+    sources: [cyberscoop_2026_speedrunning, gtig_2026_unc6671]
+  - stage: Extortion
+    description: Extortion emails set a deadline to make contact over TOX; messages arrive from a second compromised account that shows no exfiltration.
+    attack: [T1657]
+    coverage: remediation_only
+    gap_note: Response guidance, not a detection. When extortion arrives from one account, hunt other accounts for the bulk download (see sharepoint_bulk_access_scripted_client triage).
+    entries: [sharepoint_bulk_access_scripted_client]
+    sources: [guidepoint_2026_falcon, reliaquest_2026_helix]
+
+sources: [helix_case_study, gtig_2026_blackfile, gtig_2026_unc6671, unit42_2026_blackfile, unit42_2026_dialing_for_data, crowdstrike_2026_cordial_spider, okta_2026_work_panel, guidepoint_2026_falcon, push_2026_phishing_panel, reliaquest_2026_helix]

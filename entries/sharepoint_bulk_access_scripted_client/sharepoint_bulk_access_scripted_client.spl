@@ -1,0 +1,11 @@
+`drl_o365` Workload IN ("SharePoint", "OneDrive") Operation IN ("FileAccessed", "FileDownloaded", "FileSyncDownloadedFull")
+| eval scripted=if(match(UserAgent, "(?i)python-requests|WindowsPowerShell|curl/|Go-http-client"), 1, 0)
+| bin _time span=15m
+| stats dc(ObjectId) as distinct_files count as events values(Operation) as operations values(ClientIP) as client_ips values(UserAgent) as user_agents max(scripted) as scripted by _time UserId
+| where (scripted=1 AND distinct_files>=50) OR distinct_files>=500
+| join type=left max=0 UserId
+    [ search `drl_entra_signin` earliest=-30d properties.status.errorCode=0
+      | rename properties.userPrincipalName as UserId, properties.ipAddress as signin_ip
+      | stats values(signin_ip) as signin_ips by UserId ]
+| eval ip_never_signed_in=if(isnull(signin_ips), "unknown", if(mvcount(mvmap(client_ips, if(isnull(mvfind(signin_ips, "^".client_ips."$")), client_ips, null())))>0, "yes", "no"))
+| table _time UserId distinct_files events operations client_ips ip_never_signed_in user_agents scripted

@@ -1,0 +1,121 @@
+title: Okta MFA Factor Deactivated or Reset
+id: a52a048d-fd39-41bb-8805-d9a48c2d60cf
+name: drl_okta_mfa_factor_removed
+status: experimental
+description: Base rule for the correlation below.
+author: April Parker
+date: 2026-12-03
+logsource:
+  product: okta
+  service: okta
+detection:
+  selection:
+    eventtype:
+      - user.mfa.factor.deactivate
+      - user.mfa.factor.reset_all
+  condition: selection
+level: low
+---
+title: Okta MFA Factor Activated (for removal correlation)
+id: b6fb2883-e3b9-459d-a262-660f56a1e8be
+name: drl_okta_mfa_factor_activated_after_removal
+status: experimental
+description: Base rule for the correlation below.
+author: April Parker
+date: 2026-12-03
+logsource:
+  product: okta
+  service: okta
+detection:
+  selection:
+    eventtype: user.mfa.factor.activate
+  condition: selection
+level: informational
+---
+title: Okta MFA Factors Removed Then New Factor Enrolled
+id: e34299ed-9825-4c7e-8217-bf28f5339b87
+status: experimental
+description: >
+  A factor deactivation or full reset followed within 60 minutes by a new factor activation for the same user.
+  In the removal event the user is the target; in the activation event the user is the actor.
+references:
+  - https://www.crowdstrike.com/en-us/blog/defending-against-cordial-spider-and-snarky-spider-with-falcon-shield
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1098.005
+correlation:
+  type: temporal
+  rules:
+    - drl_okta_mfa_factor_removed
+    - drl_okta_mfa_factor_activated_after_removal
+  aliases:
+    user:
+      drl_okta_mfa_factor_removed: target.alternateid
+      drl_okta_mfa_factor_activated_after_removal: actor.alternateid
+  group-by:
+    - user
+  timespan: 1h
+falsepositives:
+  - Planned device swaps where the old device is removed first
+level: high
+---
+title: Entra ID Security Info Deleted
+id: 7dd92ff8-30cd-4b1a-b371-737d822e51ed
+name: drl_entra_security_info_deleted
+status: experimental
+description: Base rule for the correlation below.
+author: April Parker
+date: 2026-12-03
+logsource:
+  product: azure
+  service: auditlogs
+detection:
+  selection:
+    ActivityDisplayName:
+      - User deleted security info
+      - Admin deleted security info
+  condition: selection
+level: low
+---
+title: Entra ID Security Info Registered
+id: 99934de6-61cf-4d7d-a356-8578813c9ebd
+name: drl_entra_security_info_registered
+status: experimental
+description: Base rule for the correlation below.
+author: April Parker
+date: 2026-12-03
+logsource:
+  product: azure
+  service: auditlogs
+detection:
+  selection:
+    ActivityDisplayName: User registered security info
+  condition: selection
+level: informational
+---
+title: Entra ID Security Info Deleted Then New Method Registered
+id: 337f51fc-3ed9-405e-acf7-b788202a2356
+status: experimental
+description: An authentication method was deleted for a user and a new one registered for the same user within 60 minutes.
+references:
+  - https://learn.microsoft.com/entra/identity/monitoring-health/reference-audit-activities
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1098.005
+correlation:
+  type: temporal
+  rules:
+    - drl_entra_security_info_deleted
+    - drl_entra_security_info_registered
+  group-by:
+    - TargetResources.userPrincipalName
+  timespan: 1h
+falsepositives:
+  - Planned device swaps where the old method is removed first
+level: high

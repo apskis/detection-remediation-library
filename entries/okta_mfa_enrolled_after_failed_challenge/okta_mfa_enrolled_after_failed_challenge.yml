@@ -1,0 +1,63 @@
+title: Okta MFA Challenge Failed or Denied
+id: bdc49127-1e0c-40ba-9327-3fba28273a02
+name: drl_okta_mfa_challenge_failed
+status: experimental
+description: Base rule for the correlation below. An Okta MFA verification failed or a push was denied.
+author: April Parker
+date: 2026-12-03
+logsource:
+  product: okta
+  service: okta
+detection:
+  selection_fail:
+    eventtype: user.authentication.auth_via_mfa
+    outcome.result: FAILURE
+  selection_deny:
+    eventtype: user.mfa.okta_verify.deny_push
+  condition: 1 of selection_*
+level: informational
+---
+title: Okta MFA Factor Activated
+id: 08ca7b40-0b43-4deb-8240-0ba5f4bbce05
+name: drl_okta_mfa_factor_activated
+status: experimental
+description: Base rule for the correlation below. A user activated a new MFA factor.
+author: April Parker
+date: 2026-12-03
+logsource:
+  product: okta
+  service: okta
+detection:
+  selection:
+    eventtype: user.mfa.factor.activate
+  condition: selection
+level: informational
+---
+title: Okta MFA Factor Enrolled Shortly After a Failed MFA Challenge
+id: 6874d334-2ee3-4bb1-952b-403ab70ea423
+status: experimental
+description: >
+  A failed or denied MFA challenge followed within 15 minutes by a new factor activation for the same user.
+  Matches the live relay and immediate attacker device enrollment used by vishing extortion crews such as Helix (UNC6671, CORDIAL SPIDER).
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/blackfile-vishing-extortion-operation
+  - https://www.crowdstrike.com/en-us/blog/defending-against-cordial-spider-and-snarky-spider-with-falcon-shield
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.persistence
+  - attack.t1098.005
+  - attack.credential-access
+  - attack.t1621
+correlation:
+  type: temporal
+  rules:
+    - drl_okta_mfa_challenge_failed
+    - drl_okta_mfa_factor_activated
+  group-by:
+    - actor.alternateid
+  timespan: 15m
+falsepositives:
+  - Sanctioned device replacement where the user mistypes a code before enrolling the new device
+level: high

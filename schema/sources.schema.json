@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Source register",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object", "additionalProperties": false, "required": ["title", "publisher", "date", "url", "kind"],
+    "properties": {
+      "title": {"type": "string"}, "publisher": {"type": "string"}, "date": {"type": "string"},
+      "url": {"type": "string", "pattern": "^https://"},
+      "kind": {"enum": ["threat_report", "government_advisory", "vendor_documentation", "case_study", "public_record"]},
+      "admiralty": {"type": "string", "pattern": "^[A-F][1-6]$"}
+    }
+  }
+}

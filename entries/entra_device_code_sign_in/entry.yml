@@ -1,0 +1,42 @@
+id: entra_device_code_sign_in
+title: Successful device code sign in from an unmanaged device (Entra ID)
+status: experimental
+created: 2026-12-03
+updated: 2026-12-03
+behavior: >
+  The caller, posing as the target's manager or IT, has the victim enter a device code at Microsoft's real sign in
+  page. The operator's session receives the tokens, and no password is typed into a fake page.
+discriminator: >
+  AuthenticationProtocol is deviceCode on a successful sign in from a device that is not compliant, for a user
+  who does not appear on the approved device code list (conference room and Teams devices, specific CLI tools).
+attack: [T1528, T1566.004]
+log_sources:
+  - platform: Microsoft Entra ID
+    log: Sign in logs (interactive and non interactive)
+    events: [AuthenticationProtocol = deviceCode]
+    note: Field and value confirmed against Microsoft's SigninLogs table reference.
+detect:
+  d3fend: [D3-UBA, D3-WSAA]
+  sigma: [entra_device_code_sign_in.yml]
+  spl:
+    - {name: "DRL: Entra device code sign in from unmanaged device", file: entra_device_code_sign_in.spl, schedule: "*/15 * * * *", earliest: "-30m"}
+  tuning:
+    - Fill lookups/drl_device_code_allowlist.csv with the accounts that legitimately use device code flow.
+    - Microsoft notes that later refreshes of a device code session may not show deviceCode; the Original transfer method field covers those.
+  false_positives:
+    - Teams Rooms and other shared devices, and administrators using CLI tools, until they are on the allow list.
+  triage:
+    - Ask the user whether they entered a code on microsoft.com/devicelogin, and who asked them to.
+    - Revoke the user's refresh tokens before investigating further if the user did not expect it.
+remediate:
+  contain:
+    - {action: "Revoke all refresh tokens and sessions for the user", owner: Incident response, d3fend: [D3-ST, D3-CR], sources: [reliaquest_2026_helix]}
+  harden:
+    - {action: "Block device code flow with Conditional Access except for named exception groups, starting in report only mode", owner: Identity engineering, d3fend: [D3-ACH], sources: [ms_entra_device_code_flow, reliaquest_2026_helix]}
+    - {action: "Teach staff that a caller asking them to type a code into a Microsoft page is an attack", owner: Security awareness}
+actors: [helix]
+industries: [life_sciences]
+sources: [reliaquest_2026_helix, ms_signinlogs_table, ms_entra_device_code_flow, helix_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Entra data.

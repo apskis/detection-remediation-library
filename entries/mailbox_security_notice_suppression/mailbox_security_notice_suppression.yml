@@ -1,0 +1,76 @@
+title: Inbox Rule Hiding Password or MFA Notices
+id: d99e5181-b4f3-4fa0-8ccf-9f34bda04c10
+status: experimental
+description: >
+  An inbox rule was created or changed that deletes or moves messages and matches words used in password reset and
+  MFA change notices. Vishing extortion crews hide these notices after taking over an account.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.defense-evasion
+  - attack.t1564.008
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection_op:
+    Operation:
+      - New-InboxRule
+      - Set-InboxRule
+  selection_action:
+    Parameters|contains:
+      - DeleteMessage
+      - MoveToFolder
+      - SoftDeleteMessage
+  selection_words:
+    Parameters|contains:
+      - password
+      - MFA
+      - security info
+      - passkey
+      - verification
+      - authenticator
+  condition: all of selection_*
+falsepositives:
+  - Users filtering automated notification mail
+level: high
+---
+title: Password or MFA Notice Email Deleted
+id: ddb61527-223d-428d-b68a-5a4309eed8d8
+status: experimental
+description: >
+  A message whose subject relates to password resets, MFA or security info was deleted. Vishing extortion crews delete
+  these confirmations after taking over an account.
+references:
+  - https://cloud.google.com/blog/topics/threat-intelligence/unc6671-targets-financial-services-and-enterprise-cloud-environments
+  - https://www.crowdstrike.com/en-us/blog/defending-against-cordial-spider-and-snarky-spider-with-falcon-shield
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.defense-evasion
+  - attack.t1070.008
+logsource:
+  product: m365
+  service: audit
+detection:
+  selection:
+    Operation:
+      - SoftDelete
+      - HardDelete
+      - MoveToDeletedItems
+    AffectedItems.Subject|contains:
+      - password
+      - MFA
+      - multifactor
+      - security info
+      - passkey
+      - new sign
+      - verification code
+  condition: selection
+falsepositives:
+  - Users deleting old notification mail
+level: medium

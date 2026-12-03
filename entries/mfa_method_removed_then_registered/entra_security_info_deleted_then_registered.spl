@@ -1,0 +1,10 @@
+`drl_entra_audit` properties.activityDisplayName IN ("User deleted security info", "Admin deleted security info", "User registered security info") properties.result="success"
+| rename properties.activityDisplayName as activity
+| eval user=mvindex('properties.targetResources{}.userPrincipalName', 0)
+| eval initiated_by=coalesce('properties.initiatedBy.user.userPrincipalName', 'properties.initiatedBy.app.displayName')
+| eval stage=if(activity="User registered security info", "register", "delete")
+| eval deleted_by=if(stage="delete", initiated_by, null())
+| sort 0 _time
+| streamstats time_window=60m count(eval(stage="delete")) as deletions values(deleted_by) as deleted_by by user
+| where stage="register" AND deletions>0
+| table _time user activity deletions deleted_by

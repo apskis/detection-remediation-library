@@ -1,0 +1,92 @@
+title: Request to Known Live Relay Phishing Kit Backend
+id: a1a6aee2-ca12-4895-b8b5-9105e2c5e7ae
+status: experimental
+description: >
+  A request to the backend file name api_FyekIDWY.php, used by a phishing panel variant on Okta and Microsoft 365
+  lure pages tied to the Helix (UNC6671) cluster. The panel is shared by several groups, so a hit shows the kit, not the actor.
+references:
+  - https://pushsecurity.com/blog/inside-criminal-phishing-panel
+  - https://www.guidepointsecurity.com/blog/characterizing-infrastructure-behavior-falcon-branded-extortion/
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1557
+logsource:
+  category: proxy
+detection:
+  selection:
+    c-uri|contains: '/api_FyekIDWY.php'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high
+---
+title: Credential Capture Beacon to j.php
+id: 90ac33e7-adac-40e0-99f2-d899a4b1596b
+status: experimental
+description: >
+  A POST to a path ending in /j.php, which this kit uses to receive the username and then the password. The name is
+  generic; pair with the heartbeat search before acting.
+references:
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1557
+logsource:
+  category: proxy
+detection:
+  selection:
+    cs-method: POST
+    c-uri|endswith: '/j.php'
+  condition: selection
+falsepositives:
+  - Legitimate sites with a PHP endpoint of the same name
+level: low
+---
+title: PHP Endpoint POST (heartbeat base)
+id: b9068f4f-905d-4486-ba6e-59d94a9d0cbe
+name: drl_proxy_php_post
+status: experimental
+description: Base rule for the correlation below.
+author: April Parker
+date: 2026-12-03
+logsource:
+  category: proxy
+detection:
+  selection:
+    cs-method: POST
+    c-uri|contains: '.php'
+  condition: selection
+level: informational
+---
+title: High Rate POSTs to One PHP Endpoint (possible phishing kit heartbeat)
+id: 71c7d46c-ad3b-4452-86e3-78552bb00bda
+status: experimental
+description: >
+  At least 12 POSTs to the same PHP URL from one client in one minute, the rate of a live relay kit heartbeat.
+  Sigma cannot express timing regularity; the SPL version adds a jitter check.
+references:
+  - https://pushsecurity.com/blog/inside-criminal-phishing-panel
+  - https://www.aparker.me/investigations/helix
+author: April Parker
+date: 2026-12-03
+tags:
+  - attack.credential-access
+  - attack.t1557
+correlation:
+  type: event_count
+  rules:
+    - drl_proxy_php_post
+  group-by:
+    - src_ip
+    - c-uri
+  timespan: 1m
+  condition:
+    gte: 12
+falsepositives:
+  - Chat widgets and dashboards polling a PHP endpoint
+level: medium

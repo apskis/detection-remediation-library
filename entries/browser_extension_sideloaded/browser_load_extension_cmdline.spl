@@ -1,0 +1,5 @@
+`drl_edr_process` process_name IN ("chrome.exe", "msedge.exe", "brave.exe") process="*--load-extension*"
+| search NOT parent_process_name IN ("chromedriver.exe", "msedgedriver.exe")
+| rex field=process "--load-extension=\"?(?<extension_path>[^\" ]+)"
+| stats count min(_time) as first_seen values(extension_path) as extension_path values(parent_process_name) as parent values(user) as user by dest
+| convert ctime(first_seen)

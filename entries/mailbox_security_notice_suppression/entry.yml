@@ -1,0 +1,40 @@
+id: mailbox_security_notice_suppression
+title: Password reset and MFA change notices deleted or hidden by inbox rule
+status: experimental
+created: 2026-12-03
+updated: 2026-12-03
+behavior: >
+  So the victim does not notice, the actor deletes password reset confirmations and alerts about MFA changes, or
+  creates an inbox rule that deletes or moves them.
+discriminator: >
+  Deletion of messages whose subject is about passwords, MFA or security info, or an inbox rule that deletes or moves
+  mail matching those words. Strongest when it follows a new sign in or an MFA change for the same user.
+attack: [T1070.008, T1564.008]
+log_sources:
+  - platform: Microsoft 365
+    log: Unified audit log (Exchange workload)
+    events: [New-InboxRule, Set-InboxRule, SoftDelete, HardDelete, MoveToDeletedItems]
+    note: Deletion events need mailbox auditing, which Microsoft enables by default for most licenses; subject lines appear under AffectedItems.
+detect:
+  d3fend: [D3-UBA]
+  sigma: [mailbox_security_notice_suppression.yml]
+  spl:
+    - {name: "DRL: Security notice emails deleted or hidden", file: mailbox_security_notice_suppression.spl, schedule: "*/30 * * * *", earliest: "-60m"}
+  tuning:
+    - Add the sender addresses and subject lines your identity provider actually uses for reset and MFA notices.
+  false_positives:
+    - Users tidying old notification mail, usually in bulk and long after the event.
+  triage:
+    - Look for a new sign in, MFA change or device code sign in for the same user in the preceding hour.
+remediate:
+  contain:
+    - {action: "Remove the inbox rule, restore the deleted notices, and treat the account as compromised", owner: Incident response, d3fend: [D3-RE, D3-ST]}
+  harden:
+    - {action: "Send reset and MFA change notices to a second channel the attacker does not control (manager or security team)", owner: Identity engineering, d3fend: [D3-ACH], sources: [gtig_2026_unc6671]}
+    - {action: "Alert on new inbox rules that delete or move mail, regardless of keywords", owner: SOC, d3fend: [D3-UBA]}
+actors: [helix]
+industries: [life_sciences]
+sources: [gtig_2026_unc6671, crowdstrike_2026_cordial_spider, helix_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Exchange audit data.

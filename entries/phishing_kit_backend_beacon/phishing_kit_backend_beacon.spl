@@ -1,0 +1,11 @@
+`drl_proxy` http_method=POST url="*.php*"
+| eval uri_path=coalesce(uri_path, replace(url, "^[a-zA-Z]+://[^/]+(/[^?#]*).*$", "\1"))
+| eval site=coalesce(url_domain, dest)
+| sort 0 _time
+| streamstats current=f last(_time) as previous_time by src site uri_path
+| eval gap=_time-previous_time
+| stats count as posts avg(gap) as avg_gap stdev(gap) as gap_jitter values(user) as user min(_time) as first_seen max(_time) as last_seen by src site uri_path
+| eval known_kit_backend=if(match(uri_path, "(?i)api_FyekIDWY\.php$"), "yes", "no")
+| where known_kit_backend="yes" OR (posts>=12 AND avg_gap>=1 AND avg_gap<=6 AND gap_jitter<1.5)
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen src user site uri_path posts avg_gap gap_jitter known_kit_backend

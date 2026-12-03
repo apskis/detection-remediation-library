@@ -1,0 +1,5 @@
+`drl_o365` Operation="SearchQueryInitiatedSharePoint"
+| where match(QueryText, "(?i)\bconfidential\b|\bssn\b|social security")
+| stats count as searches dc(QueryText) as distinct_queries values(QueryText) as queries values(ClientIP) as client_ips min(_time) as first_seen max(_time) as last_seen by UserId
+| eval severity=if(distinct_queries>=3, "high", "medium")
+| convert ctime(first_seen) ctime(last_seen)

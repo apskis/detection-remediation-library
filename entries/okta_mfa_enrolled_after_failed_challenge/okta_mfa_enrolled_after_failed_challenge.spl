@@ -1,0 +1,10 @@
+`drl_okta` ((eventType="user.authentication.auth_via_mfa" outcome.result="FAILURE") OR eventType="user.mfa.okta_verify.deny_push" OR eventType="user.mfa.factor.activate")
+| rename actor.alternateId as user, client.ipAddress as src_ip, client.userAgent.rawUserAgent as user_agent
+| eval stage=if(eventType="user.mfa.factor.activate", "enroll", "fail")
+| eval fail_ip=if(stage="fail", src_ip, null())
+| sort 0 _time
+| streamstats time_window=15m count(eval(stage="fail")) as recent_failures values(fail_ip) as failure_ips by user
+| where stage="enroll" AND recent_failures>0
+| eval same_ip_count=mvcount(mvmap(failure_ips, if(failure_ips==src_ip, failure_ips, null())))
+| eval new_ip_vs_failure=if(isnull(same_ip_count) OR same_ip_count=0, "yes", "no")
+| table _time user src_ip user_agent recent_failures failure_ips new_ip_vs_failure
