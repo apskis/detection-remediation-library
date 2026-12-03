@@ -10,7 +10,7 @@ references:
 author: April Parker
 date: 2026-12-03
 tags:
-  - attack.defense-evasion
+  - attack.stealth
   - attack.t1564.008
 logsource:
   product: m365
@@ -51,7 +51,7 @@ references:
 author: April Parker
 date: 2026-12-03
 tags:
-  - attack.defense-evasion
+  - attack.stealth
   - attack.t1070.008
 logsource:
   product: m365

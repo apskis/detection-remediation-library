@@ -128,11 +128,25 @@ def main():
                             err(f"{rl}: correlation references unknown rule name '{r}'")
                 elif "detection" not in d or "logsource" not in d:
                     err(f"{rl}: needs logsource and detection")
-                # Rules meant to alert (those with tags) must only tag techniques the entry claims.
-                for t in d.get("tags", []):
+                # Rules meant to alert (those with tags) must only tag techniques the entry claims,
+                # and tactic tags must be current ATT&CK tactics that one of the tagged techniques belongs to.
+                tags = d.get("tags", [])
+                tagged_techs = []
+                for t in tags:
                     m = re.fullmatch(r"attack\.(t\d{4}(?:\.\d{3})?)", t)
-                    if m and m.group(1) not in entry_attack:
-                        err(f"{rl}: tag {t} not in entry attack list")
+                    if m:
+                        tagged_techs.append(m.group(1).upper())
+                        if m.group(1) not in entry_attack:
+                            err(f"{rl}: tag {t} not in entry attack list")
+                tech_tactics = {ta for tt in tagged_techs for ta in lib["attack_technique_tactics"].get(tt, [])}
+                for t in tags:
+                    m = re.fullmatch(r"attack\.([a-z][a-z-]+)", t)
+                    if not m:
+                        continue
+                    if m.group(1) not in lib["attack_tactics"]:
+                        err(f"{rl}: tag {t} is not a current ATT&CK tactic")
+                    elif tagged_techs and m.group(1) not in tech_tactics:
+                        err(f"{rl}: tactic tag {t} does not match the tactics of {', '.join(tagged_techs)}")
         for s in e["detect"]["spl"]:
             p = e["_dir"] / s["file"]
             if p.exists():

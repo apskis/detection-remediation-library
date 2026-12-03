@@ -23,6 +23,8 @@ def load_library():
         "actors": {},
         "industries": {},
         "attack": json.load(open(ROOT / "data/attack_ids.json"))["techniques"],
+        "attack_tactics": json.load(open(ROOT / "data/attack_ids.json"))["tactics"],
+        "attack_technique_tactics": json.load(open(ROOT / "data/attack_ids.json"))["technique_tactics"],
         "d3fend": json.load(open(ROOT / "data/d3fend_ids.json"))["techniques"],
         "version": (ROOT / "VERSION").read_text().strip(),
     }
