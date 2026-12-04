@@ -1,23 +1,57 @@
 name: Release
+# Publishes a release when a commit that changes VERSION lands on main.
+# GitHub creates the v<VERSION> tag as part of the release, so nobody needs to push tags.
+# If that release already exists, the run does nothing.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [VERSION, .github/workflows/release.yml]
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+      - name: Read version
+        id: version
+        run: |
+          v="$(tr -d '[:space:]' < VERSION)"
+          if ! printf '%s' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "VERSION must look like 1.2.3, got '$v'" >&2
+            exit 1
+          fi
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+      - name: Check for an existing release
+        id: existing
+        run: |
+          if gh release view "${{ steps.version.outputs.tag }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release ${{ steps.version.outputs.tag }} already exists; nothing to do."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
+        if: steps.existing.outputs.exists == 'false'
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt
-      - run: python tools/validate.py
-      - name: Check tag matches VERSION
-        run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
-      - run: python tools/build.py
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS --title "$GITHUB_REF_NAME" --notes "Sigma rules, Splunk saved searches, ATT&CK Navigator layers and the full library as JSON and CSV. See README.txt in the zip."
+      - if: steps.existing.outputs.exists == 'false'
+        run: pip install -r requirements.txt
+      - if: steps.existing.outputs.exists == 'false'
+        run: python tools/validate.py
+      - if: steps.existing.outputs.exists == 'false'
+        run: python tools/build.py
+      - name: Publish release and tag
+        if: steps.existing.outputs.exists == 'false'
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" dist/*.zip dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.version.outputs.tag }}" \
+            --notes "Sigma rules, Splunk saved searches, ATT&CK Navigator layers and the full library as JSON and CSV. See README.txt in the zip."
