@@ -27,6 +27,12 @@ Each release attaches `detection_remediation_library_v<version>.zip` with:
 * `navigator/` ATT&CK Navigator layers for each actor and each industry, colored by coverage
 * `library.json` and `library.csv` everything in one file
 
+### Publishing a release
+
+Change `VERSION` in a pull request and merge it. The release workflow then validates the library, builds the
+zip, and publishes release `v<VERSION>` with the zip attached; GitHub creates the tag as part of the release. If
+that release already exists, the workflow does nothing.
+
 To build it yourself:
 
 ```bash
