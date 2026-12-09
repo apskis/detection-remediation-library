@@ -9,6 +9,7 @@ references:
   - https://www.guidepointsecurity.com/blog/characterizing-infrastructure-behavior-falcon-branded-extortion/
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.credential-access
@@ -32,6 +33,7 @@ description: >
 references:
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.credential-access
@@ -53,6 +55,7 @@ name: drl_proxy_php_post
 status: experimental
 description: Base rule for the correlation below.
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 logsource:
   category: proxy
@@ -73,6 +76,7 @@ references:
   - https://pushsecurity.com/blog/inside-criminal-phishing-panel
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.credential-access

@@ -9,6 +9,7 @@ references:
   - https://www.crowdstrike.com/en-us/blog/defending-against-cordial-spider-and-snarky-spider-with-falcon-shield
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.collection

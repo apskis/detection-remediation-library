@@ -4,6 +4,7 @@ name: drl_okta_mfa_challenge_failed
 status: experimental
 description: Base rule for the correlation below. An Okta MFA verification failed or a push was denied.
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 logsource:
   product: okta
@@ -23,6 +24,7 @@ name: drl_okta_mfa_factor_activated
 status: experimental
 description: Base rule for the correlation below. A user activated a new MFA factor.
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 logsource:
   product: okta
@@ -44,6 +46,7 @@ references:
   - https://www.crowdstrike.com/en-us/blog/defending-against-cordial-spider-and-snarky-spider-with-falcon-shield
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.persistence

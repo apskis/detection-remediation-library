@@ -81,3 +81,11 @@ validation state `syntax_checked`. Treat thresholds as starting points.
 3. Indicators appear only if already public, with their source.
 4. Detection and remediation only: no working attack techniques, payloads or prompts.
 5. Owners are roles, never named people.
+
+## License
+
+Licensed under the [Detection Rule License (DRL) 1.1](LICENSE), the license used by the Sigma rule repository.
+You may use, change and share the rules, including commercially. If you share them, keep each rule's `author`
+field, a link to this repository, and a note that they are under the DRL. If you run them, alerts they produce
+must keep the author. Every Sigma rule carries `license: DRL-1.1`, and every Splunk saved search names its author
+and license in its description.

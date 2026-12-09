@@ -4,6 +4,7 @@ name: drl_m365_sharepoint_scripted_file_access
 status: experimental
 description: Base rule for the correlation below. A SharePoint or OneDrive file was accessed or downloaded by a scripting client.
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 logsource:
   product: m365
@@ -36,6 +37,7 @@ references:
   - https://reliaquest.com/blog/threat-spotlight-helix-new-name-in-data-extortion-ecosystem
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.collection

@@ -9,6 +9,7 @@ references:
   - https://learn.microsoft.com/entra/identity/conditional-access/policy-block-authentication-flows
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.credential-access

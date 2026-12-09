@@ -8,6 +8,7 @@ references:
   - https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.persistence
@@ -39,6 +40,7 @@ references:
   - https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/
   - https://www.aparker.me/investigations/helix
 author: April Parker
+license: DRL-1.1
 date: 2026-12-03
 tags:
   - attack.persistence
