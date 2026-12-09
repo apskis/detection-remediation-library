@@ -1,6 +1,6 @@
 id: life_sciences
 name: Life sciences and healthcare
-updated: 2026-12-03
+updated: 2026-12-09
 summary: >
   Pharmaceutical, biotech, genomics, medical device, contract research and manufacturing, diagnostics and
   care delivery organizations. They hold research IP, clinical and patient data, and regulated quality
@@ -32,3 +32,9 @@ actors:
       Healthcare and medical device organizations are reported targets, and public kit family lure pages name
       pharmaceutical, biotech and medical device companies. The playbook works against the identity and SaaS
       stack the sector already runs.
+  - actor: storm_0940
+    relevance: medium
+    why: >
+      Not named against the sector in public reporting. It targets manufacturing, chemicals and software, and reached
+      customers through a trusted vendor application with broad Microsoft Graph permissions, an exposure many life
+      sciences organizations share through manufacturing operations and SaaS integrations.

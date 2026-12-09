@@ -1,0 +1,49 @@
+id: entra_service_principal_secret_failure_then_success
+title: Service principal sign in fails on its secret, then succeeds from the same address (Entra ID)
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  The actor signs in as a vendor application that customer tenants already trust, using credentials stolen from the
+  vendor, so no user has to sign in. In the ConnectWise compromise Storm-0940 tried more than 2,250 tenants this way,
+  with more than 200 sign ins in under four minutes using four application credentials.
+discriminator: >
+  Microsoft's hunting guidance: a service principal sign in failing with invalid client secret (7000215) or expired
+  client secret (7000222), followed by a successful sign in for the same application from the same address. Working
+  integrations hold a valid secret and rarely fail first.
+attack: [T1078.004, T1199]
+log_sources:
+  - platform: Microsoft Entra ID
+    log: Service principal sign in logs
+    events: [ResultType 7000215 (invalid client secret), ResultType 7000222 (expired client secret), ResultType 0 (success)]
+    note: >
+      Error codes confirmed against Microsoft's error code reference. Service principal sign ins are a separate
+      diagnostic category (ServicePrincipalSignInLogs) and must be exported on their own.
+detect:
+  d3fend: [D3-ANET, D3-UBA]
+  sigma: [entra_service_principal_secret_failure_then_success.yml]
+  spl:
+    - {name: "DRL: Entra service principal secret failure then success", file: entra_service_principal_secret_failure_then_success.spl, schedule: "*/15 * * * *", earliest: "-75m"}
+  tuning:
+    - Expect noise from your own pipelines after a secret rotation; suppress by application ID only for apps you own and rotate.
+    - Raise severity for multitenant vendor applications and for addresses outside the vendor's published ranges.
+  false_positives:
+    - An integration retrying with an old secret straight after rotation, then picking up the new one.
+  triage:
+    - Identify the application and its owner tenant; check whether the vendor has published an advisory.
+    - Review what the service principal did after the success, in audit logs and Microsoft Graph activity.
+    - Microsoft notes that a successful sign in by an affected application does not by itself confirm data access.
+remediate:
+  contain:
+    - {action: "Disable the service principal for the affected vendor application until the vendor gives restoration steps", owner: Identity engineering, d3fend: [D3-CR], sources: [msft_2026_storm0940_artex]}
+    - {action: "Remove any credentials added to the application and review role and permission grants made since first suspicious use", owner: Incident response, d3fend: [D3-CE, D3-UAP], sources: [msft_2026_storm0940_artex]}
+  harden:
+    - {action: "Inventory third party applications by application ID and reduce broad Microsoft Graph permissions to what the integration needs", owner: Identity engineering, d3fend: [D3-UAP], sources: [msft_2026_storm0940_artex, ms_entra_secops_apps]}
+    - {action: "Apply Conditional Access for workload identities to limit vendor applications to their published address ranges", owner: Identity engineering, d3fend: [D3-NRAM]}
+    - {action: "Ask vendors to use certificates or federated credentials instead of client secrets", owner: Third party risk, d3fend: [D3-CH], sources: [ms_entra_secops_apps]}
+actors: [storm_0940]
+industries: [life_sciences]
+sources: [msft_2026_storm0940_artex, msft_2026_artex_defenders, ms_sp_signin_table, ms_entra_error_codes, ms_entra_secops_apps]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Entra data.

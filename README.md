@@ -41,7 +41,12 @@ python tools/validate.py
 python tools/build.py
 ```
 
-## Coverage: Helix pilot
+## Coverage
+
+Each actor's procedures, the ATT&CK techniques they map to, and whether the library detects them. The Navigator
+layers in the download show the same thing in color.
+
+### Helix
 
 Source: the [Helix case study](https://www.aparker.me/investigations/helix) and the public reporting it cites.
 
@@ -58,6 +63,22 @@ Source: the [Helix case study](https://www.aparker.me/investigations/helix) and 
 | Notices deleted or hidden | T1070.008, T1564.008 | Detected | `mailbox_security_notice_suppression` |
 | Residential proxies | T1090.002 | Gap (planned) | |
 | Extortion | T1657 | Remediation only | Response steps in `sharepoint_bulk_access_scripted_client` |
+
+### Storm-0940
+
+Source: public reporting from Microsoft, Google and Wiz. No source names life sciences as a target; the actor is
+included for its exposure through manufacturing and trusted vendor applications, and the actor file says so.
+
+| Stage | ATT&CK | Coverage | Entry |
+| --- | --- | --- | --- |
+| Probing sign in and SSO flows | T1595 | Gap | Belongs in WAF and identity edge rate rules |
+| Password spray | T1110.003 | Detected | `entra_password_spray_many_accounts` |
+| Trusted vendor application sign in | T1078.004, T1199 | Detected | `entra_service_principal_secret_failure_then_success` |
+| Tenant discovery through Graph | T1087.004 | Gap (planned) | |
+| Credentials added to applications | T1098.001 | Detected | `entra_app_credential_added_or_role_self_assigned` |
+| Application assigns itself a role | T1098.003 | Detected | `entra_app_credential_added_or_role_self_assigned` |
+| Bulk Key Vault secret reads | T1555.006 | Detected | `keyvault_bulk_secret_reads` |
+| Mail and data read through Graph | T1114.002 | Gap (planned) | |
 
 ## Status
 

@@ -1,0 +1,79 @@
+id: storm_0940
+name: Storm-0940
+updated: 2026-12-09
+summary: >
+  Actor Microsoft assesses as China state aligned and active since 2021, aiming at data theft across many industries.
+  Its known methods are password spraying, exploiting internet facing applications, adding credentials to existing
+  OAuth applications and reading mail and data through Microsoft Graph. From as early as September 2026 Microsoft
+  reports it running intrusions through ARTEX, an open source framework in which language model agents plan and carry
+  out the work, including the October 2026 ConnectWise Cloud Backup supply chain compromise.
+motivation: espionage
+attribution_confidence: moderate
+
+aliases:
+  - {name: UNC7228, type: cluster, tracked_by: Google, relationship: "ARTEX campaign that Google states overlaps with the activity Microsoft tracks as Storm-0940", sources: [gtig_2026_artex_friends]}
+
+industries:
+  - industry: life_sciences
+    evidence: adjacent
+    note: >
+      No public source names healthcare, life sciences or medical device organizations as targets. Reported targets
+      include chemicals, manufacturing, industrial automation, semiconductors and software, and the ConnectWise case
+      reached customers through a vendor application they already trusted. Life sciences organizations with
+      manufacturing operations and broad SaaS integrations share that exposure; that link is this library's analysis.
+    last_observed: 2026-10
+    sources: [msft_2026_storm0940_artex, gtig_2026_artex_friends]
+
+procedures:
+  - stage: Reconnaissance
+    description: Agents map applications from public configuration and API documentation, then probe sign in and single sign on flows with bursts of malformed requests, moving on when rate limited.
+    attack: [T1595]
+    coverage: gap
+    gap_note: >
+      Belongs in rate and behavior rules at the web application firewall or identity provider edge. The ARTEX default
+      user agents are shared by several actors and expected to change, so they are not used as a detection here.
+    sources: [wiz_2026_artex_in_the_wild, msft_2026_artex_defenders]
+  - stage: Initial access (password spray)
+    description: Machine rate spraying of Microsoft 365 and Exchange Online accounts, with sustained attempts on chosen identities and heavy lockouts.
+    attack: [T1110.003]
+    coverage: detected
+    entries: [entra_password_spray_many_accounts]
+    sources: [msft_2026_storm0940_artex, wiz_2026_artex_in_the_wild]
+  - stage: Initial access (trusted vendor application)
+    description: Stolen credentials for vendor applications that customer tenants already trust are used to sign in to those tenants, with no user sign in.
+    attack: [T1078.004, T1199]
+    coverage: detected
+    entries: [entra_service_principal_secret_failure_then_success]
+    sources: [msft_2026_storm0940_artex, msft_2026_artex_defenders]
+  - stage: Discovery
+    description: Reconnaissance of the tenant through Microsoft Graph after access.
+    attack: [T1087.004]
+    coverage: gap
+    gap_note: Planned. Needs Microsoft Graph activity logs and a per application baseline of Graph calls.
+    sources: [msft_2026_storm0940_artex]
+  - stage: Persistence
+    description: New credentials added to applications so access survives a secret rotation.
+    attack: [T1098.001]
+    coverage: detected
+    entries: [entra_app_credential_added_or_role_self_assigned]
+    sources: [msft_2026_storm0940_artex]
+  - stage: Privilege escalation
+    description: Changes to users, groups and privileged roles, including a vendor management application assigning itself Global Administrator.
+    attack: [T1098.003]
+    coverage: detected
+    entries: [entra_app_credential_added_or_role_self_assigned]
+    sources: [msft_2026_storm0940_artex]
+  - stage: Credential access
+    description: Bulk reads of secrets from several Azure Key Vaults.
+    attack: [T1555.006]
+    coverage: detected
+    entries: [keyvault_bulk_secret_reads]
+    sources: [msft_2026_storm0940_artex]
+  - stage: Collection
+    description: Mail and data read through Microsoft Graph using compromised application access.
+    attack: [T1114.002]
+    coverage: gap
+    gap_note: Planned. Needs Microsoft Graph activity logs; the containment steps in entra_service_principal_secret_failure_then_success limit what an application can read.
+    sources: [msft_2026_storm0940_artex]
+
+sources: [msft_2026_storm0940_artex, msft_2026_artex_defenders, gtig_2026_artex_friends, wiz_2026_artex_in_the_wild]
