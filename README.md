@@ -106,7 +106,7 @@ affiliate; the entries cover the endpoint steps that recur across reports.
 
 ## Status
 
-Version 0.2.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+Version 0.3.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
 documentation. **No search has been run against production data yet**, so each entry is marked `experimental` with
 validation state `syntax_checked`. Treat thresholds as starting points.
 
