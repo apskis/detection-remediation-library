@@ -19,7 +19,7 @@ detect:
   d3fend: [D3-UBA]
   sigma: [mailbox_security_notice_suppression.yml]
   spl:
-    - {name: "DRL: Security notice emails deleted or hidden", file: mailbox_security_notice_suppression.spl, schedule: "*/30 * * * *", earliest: "-60m"}
+    - {name: "DRL: Security notice emails deleted or hidden", file: mailbox_security_notice_suppression.spl, schedule: "*/30 * * * *", earliest: "-60m", tstats: mailbox_security_notice_suppression_tstats.spl, tstats_note: "Covers inbox rules only. The data model holds the rule name and, where mapped, its settings in All_Changes.object_attrs, but not the subjects of deleted mail, so the deletion half of this behavior needs the index search. Needs Exchange audit records mapped into CIM Change with the cmdlet in All_Changes.command; check with | tstats count from datamodel=Change by All_Changes.command."}
   tuning:
     - Add the sender addresses and subject lines your identity provider actually uses for reset and MFA notices.
   false_positives:

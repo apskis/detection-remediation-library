@@ -24,6 +24,8 @@ Each release attaches `detection_remediation_library_v<version>.zip` with:
 
 * `sigma/` all Sigma rules
 * `splunk/savedsearches.conf` every search as a saved search, shipped disabled, plus `macros.conf` and lookups
+* `splunk/spl/` each search as a plain `.spl` file, and `splunk/spl/tstats/` the same search for CIM accelerated data
+  models (Endpoint, Network Resolution, Web, Authentication, Change, Data Access)
 * `navigator/` ATT&CK Navigator layers for each actor and each industry, colored by coverage
 * `library.json` and `library.csv` everything in one file
 
@@ -90,7 +92,9 @@ validation state `syntax_checked`. Treat thresholds as starting points.
 
 1. Add any new public source to `sources.yml`.
 2. Write the entry in `entries/<id>/`: `entry.yml`, one or more Sigma files, and one or more `.spl` files. Every SPL
-   search starts with a `drl_` macro from `splunk/macros.conf`.
+   search starts with a `drl_` macro from `splunk/macros.conf`, and every SPL search has a twin named
+   `<search>_tstats.spl` that reads CIM accelerated data models with `| tstats summariesonly=true`. Its
+   `tstats_note` says which data model fields it needs and what it cannot see that the index search can.
 3. Link the entry from the actor's procedures, and add the actor to the industry if it is new.
 4. Run `python tools/validate.py`. It checks the schemas, every cross reference, every ATT&CK and D3FEND ID against
    the pinned MITRE data in `data/`, and that Sigma tags match the entry.

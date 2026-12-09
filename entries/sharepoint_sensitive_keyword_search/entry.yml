@@ -18,7 +18,7 @@ detect:
   d3fend: [D3-RAPA, D3-UBA]
   sigma: [sharepoint_sensitive_keyword_search.yml]
   spl:
-    - {name: "DRL: SharePoint sensitive keyword searches", file: sharepoint_sensitive_keyword_search.spl, schedule: "0 * * * *", earliest: "-70m"}
+    - {name: "DRL: SharePoint sensitive keyword searches", file: sharepoint_sensitive_keyword_search.spl, schedule: "0 * * * *", earliest: "-70m", tstats: sharepoint_sensitive_keyword_search_tstats.spl, tstats_note: "No CIM field is defined for search text. This version expects SharePoint search audit records in Data_Access with the operation in Data_Access.signature and the query text in Data_Access.object, which needs a field alias in most environments. Search events are not logged by default; turn on search query auditing first. Check with | tstats count from datamodel=Data_Access where Data_Access.signature=SearchQueryInitiatedSharePoint by Data_Access.object, and use the index search if it returns nothing."}
   tuning:
     - The keywords "confidential", "SSN" and "social security" come from public reporting on this actor. Add your own project code names, compound series and trial identifiers; that addition is an analyst judgment, not an observed Helix behavior.
     - Exclude privacy, legal and records management staff who search these terms as part of their job.

@@ -1,0 +1,13 @@
+| tstats summariesonly=true dc(Data_Access.object_id) as distinct_files count as events values(Data_Access.action) as operations values(Data_Access.src) as client_ips values(Data_Access.user_agent) as user_agents from datamodel=Data_Access.Data_Access
+    where (Data_Access.action="read" OR Data_Access.action="downloaded") (Data_Access.vendor_product="*SharePoint*" OR Data_Access.vendor_product="*OneDrive*")
+    by _time span=15m Data_Access.user
+| rename Data_Access.user as UserId
+| eval scripted=if(match(mvjoin(user_agents, " "), "(?i)python-requests|WindowsPowerShell|curl/|Go-http-client"), 1, 0)
+| where (scripted=1 AND distinct_files>=50) OR distinct_files>=500
+| join type=left max=0 UserId
+    [| tstats summariesonly=true values(Authentication.src) as signin_ips from datamodel=Authentication.Authentication
+        where earliest=-30d Authentication.action="success"
+        by Authentication.user
+    | rename Authentication.user as UserId]
+| eval ip_never_signed_in=if(isnull(signin_ips), "unknown", if(mvcount(mvmap(client_ips, if(isnull(mvfind(signin_ips, "^\Q".client_ips."\E$")), client_ips, null())))>0, "yes", "no"))
+| table _time UserId distinct_files events operations client_ips ip_never_signed_in user_agents scripted

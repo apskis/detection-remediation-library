@@ -18,7 +18,7 @@ detect:
   d3fend: [D3-ANET, D3-UBA]
   sigma: [okta_mfa_enrolled_after_failed_challenge.yml]
   spl:
-    - {name: "DRL: Okta MFA factor enrolled after failed challenge", file: okta_mfa_enrolled_after_failed_challenge.spl, schedule: "*/15 * * * *", earliest: "-30m"}
+    - {name: "DRL: Okta MFA factor enrolled after failed challenge", file: okta_mfa_enrolled_after_failed_challenge.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: okta_mfa_enrolled_after_failed_challenge_tstats.spl, tstats_note: "Needs Okta failed MFA challenges in CIM Authentication with the event type in Authentication.signature, and factor enrollments in CIM Change with the event type in All_Changes.command. The data models carry no user agent. Check with | tstats count from datamodel=Authentication by Authentication.signature."}
   tuning:
     - Raise severity when the activation comes from an IP or ASN the user has not used in the last 30 days.
     - Raise severity when the new factor is a phone or emulator platform the organization does not issue.

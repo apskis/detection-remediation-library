@@ -23,7 +23,7 @@ detect:
   d3fend: [D3-ANET, D3-UBA]
   sigma: [entra_service_principal_secret_failure_then_success.yml]
   spl:
-    - {name: "DRL: Entra service principal secret failure then success", file: entra_service_principal_secret_failure_then_success.spl, schedule: "*/15 * * * *", earliest: "-75m"}
+    - {name: "DRL: Entra service principal secret failure then success", file: entra_service_principal_secret_failure_then_success.spl, schedule: "*/15 * * * *", earliest: "-75m", tstats: entra_service_principal_secret_failure_then_success_tstats.spl, tstats_note: "Needs Entra service principal sign in logs mapped into CIM Authentication, with the application ID in Authentication.user and the Entra error code in Authentication.signature_id. Many add-on versions map only user sign ins; check with | tstats count from datamodel=Authentication where Authentication.signature_id=7000215, and use the index search if it returns nothing. The data model has no owner tenant field."}
   tuning:
     - Expect noise from your own pipelines after a secret rotation; suppress by application ID only for apps you own and rotate.
     - Raise severity for multitenant vendor applications and for addresses outside the vendor's published ranges.

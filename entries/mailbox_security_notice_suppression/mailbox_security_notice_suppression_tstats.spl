@@ -1,0 +1,9 @@
+| tstats summariesonly=true count min(_time) as first_seen values(All_Changes.object) as rules values(All_Changes.object_attrs) as attrs values(All_Changes.src) as client_ips from datamodel=Change.All_Changes
+    where (All_Changes.command="New-InboxRule" OR All_Changes.command="Set-InboxRule") All_Changes.status="success"
+    by All_Changes.user
+| rename All_Changes.user as UserId
+| eval detail=mvjoin(rules, " ")." ".mvjoin(attrs, " ")
+| where match(detail, "(?i)password|\bmfa\b|multi.?factor|security info|passkey|authenticator|verification code|new sign.?in")
+| eval kind="inbox_rule"
+| convert ctime(first_seen)
+| table first_seen UserId kind rules attrs client_ips count

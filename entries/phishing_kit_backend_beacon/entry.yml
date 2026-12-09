@@ -21,7 +21,7 @@ detect:
   d3fend: [D3-NTSA, D3-CSPP, D3-URA]
   sigma: [phishing_kit_backend_beacon.yml]
   spl:
-    - {name: "DRL: Phishing kit backend heartbeat", file: phishing_kit_backend_beacon.spl, schedule: "*/10 * * * *", earliest: "-15m"}
+    - {name: "DRL: Phishing kit backend heartbeat", file: phishing_kit_backend_beacon.spl, schedule: "*/10 * * * *", earliest: "-15m", tstats: phishing_kit_backend_beacon_tstats.spl, tstats_note: "Runs as is on proxy data in CIM Web with the full URL in Web.url. Requests inside the same second are counted together, so gaps are measured between seconds. Needs per request proxy events; a proxy that only summarizes sessions will not show the cadence."}
   tuning:
     - Restrict to domains registered in the last 30 days if you have a domain age enrichment; kit roots go live within minutes of registration.
     - The /j.php rule alone is noisy because the name is generic; keep it low severity unless it pairs with the heartbeat.

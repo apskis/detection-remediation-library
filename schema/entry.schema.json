@@ -123,7 +123,8 @@
             "additionalProperties": false,
             "required": [
               "name",
-              "file"
+              "file",
+              "tstats"
             ],
             "properties": {
               "name": {
@@ -137,6 +138,15 @@
               },
               "earliest": {
                 "type": "string"
+              },
+              "tstats": {
+                "type": "string",
+                "pattern": "_tstats\\.spl$",
+                "description": "The same search written for CIM accelerated data models with tstats."
+              },
+              "tstats_note": {
+                "type": "string",
+                "description": "What the tstats version needs mapped into the data model, and what it cannot see that the index search can."
               }
             }
           }

@@ -22,7 +22,7 @@ detect:
   d3fend: [D3-ANET]
   sigma: [entra_password_spray_many_accounts.yml]
   spl:
-    - {name: "DRL: Entra password spray from one address", file: entra_password_spray_many_accounts.spl, schedule: "*/10 * * * *", earliest: "-20m"}
+    - {name: "DRL: Entra password spray from one address", file: entra_password_spray_many_accounts.spl, schedule: "*/10 * * * *", earliest: "-20m", tstats: entra_password_spray_many_accounts_tstats.spl, tstats_note: "Needs Entra sign in logs mapped into CIM Authentication with the Entra error code in Authentication.signature_id. Check with | tstats count from datamodel=Authentication where Authentication.action=failure by Authentication.signature_id. If the codes are missing, drop the signature_id filter; the search then counts every failed sign in, not only bad passwords and lockouts."}
   tuning:
     - Start at 20 distinct accounts from one address in 10 minutes, then tune to your baseline.
     - Exclude known shared egress addresses (VPN concentrators, proxies) only after checking they are not the source.
