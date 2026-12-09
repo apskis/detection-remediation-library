@@ -8,6 +8,7 @@ Output: dist/detection_remediation_library_v<version>.zip plus a SHA256SUMS file
   library.json           entries, actors, industries and sources in one file
   library.csv            one row per entry
   README.txt             install notes
+  LICENSE                Detection Rule License 1.1
 """
 import csv
 import hashlib
@@ -18,6 +19,9 @@ import sys
 import zipfile
 
 from lib import ROOT, load_library, strip_private
+
+AUTHOR = "April Parker"
+REPO_URL = "https://github.com/apskis/detection-remediation-library"
 
 COLORS = {"detected": "#2e7d32", "remediation_only": "#f9a825", "gap": "#c62828"}
 SCORES = {"detected": 2, "remediation_only": 1, "gap": 0}
@@ -46,7 +50,8 @@ def savedsearches(lib):
     for e in lib["entries"].values():
         for s in e["detect"]["spl"]:
             spl = (e["_dir"] / s["file"]).read_text()
-            desc = f"{e['title']}. ATT&CK {', '.join(e['attack'])}. Entry {e['id']}."
+            desc = (f"{e['title']}. ATT&CK {', '.join(e['attack'])}. Entry {e['id']}. "
+                    f"Author: {AUTHOR}. License: Detection Rule License 1.1. {REPO_URL}")
             out += [
                 f"[{s['name']}]",
                 f"description = {desc}",
@@ -169,6 +174,7 @@ def main():
                     e["validation"]["state"]])
     (stage / "library.csv").write_text(buf.getvalue())
 
+    shutil.copy(ROOT / "LICENSE", stage / "LICENSE")
     shutil.copy(ROOT / "docs/BUNDLE_README.txt", stage / "README.txt")
     (stage / "README.txt").write_text((stage / "README.txt").read_text().replace("{version}", ver))
 

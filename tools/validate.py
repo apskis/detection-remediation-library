@@ -112,6 +112,8 @@ def main():
             names = {d["name"] for d in docs if "name" in d}
             for d in docs:
                 rl = f"{label}/{sf}: '{d.get('title')}'"
+                if d.get("license") != "DRL-1.1":
+                    err(f"{rl}: license must be DRL-1.1")
                 for k in ("title", "id", "status", "author", "date"):
                     if k not in d:
                         err(f"{rl}: missing {k}")

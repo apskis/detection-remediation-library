@@ -28,3 +28,8 @@ STATUS
 
 SOURCES
   Public reporting only. Each entry lists its sources in library.json.
+
+LICENSE
+  Detection Rule License (DRL) 1.1, in LICENSE. If you share these rules, keep the author field, a link to
+  https://github.com/apskis/detection-remediation-library and a note that they are under the DRL. If you run them,
+  keep the author in the alerts they produce; each saved search description already carries it.
