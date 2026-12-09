@@ -1,0 +1,76 @@
+id: vortex
+name: Vortex
+updated: 2026-12-09
+summary: >
+  Com affiliated data theft and extortion cluster that Unit 42 tracks as CL-CRI-1264, first identified in September
+  2026. Callers pose as internal IT support and send employees to relay phishing pages on subdomains made for each
+  target, then register their own MFA device within minutes and pull Microsoft 365 mail, OneDrive and SharePoint
+  data with Python scripts. Extortion follows through Microsoft Teams messages sent straight to employees. It stands
+  out from the wider Com activity by mainly targeting healthcare, pharmaceutical and other medical organizations.
+  It steals data without encrypting it.
+motivation: financial
+attribution_confidence: low
+
+aliases:
+  - {name: CL-CRI-1264, type: cluster, tracked_by: Unit 42, relationship: "Unit 42's activity cluster; Vortex is its name for it", sources: [unit42_2026_dialing_for_data]}
+  - {name: UNC6671, type: cluster, tracked_by: Google, relationship: "Unit 42 reports that Vortex overlaps with activity Google tracks as UNC6671; an overlap, not a match", sources: [unit42_2026_dialing_for_data, gtig_2026_unc6671]}
+
+industries:
+  - industry: life_sciences
+    subsectors: [healthcare_delivery, biopharma]
+    evidence: named_target
+    note: >
+      Unit 42 observed this cluster primarily targeting healthcare, pharmaceutical and other medical organizations.
+      Across Com affiliated lure domains, healthcare overtook financial services in September 2026, around when the
+      cluster was first seen. Targets are mostly in the United States, with Australia rising to about 13 percent of
+      lure subdomains in October 2026. Victim names claimed on leak sites are unverified and are not recorded here.
+    last_observed: 2026-10
+    sources: [unit42_2026_dialing_for_data]
+
+procedures:
+  - stage: Initial access
+    description: Caller poses as internal IT support and walks the employee to a sign in page, on a corporate workstation or a personal phone.
+    attack: [T1566.004]
+    coverage: remediation_only
+    gap_note: The call leaves no telemetry the organization controls, and personal phones sit outside corporate logs. Covered by help desk verification, staff guidance and phishing resistant MFA in the harden steps of the entries below.
+    entries: [org_named_lure_domain_lookup, mfa_registered_after_sign_in_from_new_ip]
+    sources: [unit42_2026_dialing_for_data]
+  - stage: Credential relay
+    description: Relay phishing servers on subdomains named for each target pass the password and MFA approval to the real identity provider in real time.
+    attack: [T1557]
+    coverage: detected
+    entries: [org_named_lure_domain_lookup, phishing_kit_backend_beacon]
+    sources: [unit42_2026_dialing_for_data, push_2026_phishing_panel]
+  - stage: Persistence
+    description: Registers an MFA device it controls within minutes of the first sign in; one phone model name was reused across accounts.
+    attack: [T1098.005, T1078.004]
+    coverage: detected
+    entries: [mfa_registered_after_sign_in_from_new_ip, mfa_method_removed_then_registered]
+    sources: [unit42_2026_dialing_for_data]
+  - stage: Collection and exfiltration (files)
+    description: Python scripts with a python-httpx user agent pull OneDrive and SharePoint content.
+    attack: [T1059.006, T1213.002, T1530]
+    coverage: detected
+    entries: [sharepoint_bulk_access_scripted_client]
+    sources: [unit42_2026_dialing_for_data]
+  - stage: Collection (mail)
+    description: The same scripts read Microsoft 365 mailboxes.
+    attack: [T1114.002]
+    coverage: gap
+    gap_note: Planned. Needs MailItemsAccessed audit records, which depend on the mailbox audit configuration and licence.
+    sources: [unit42_2026_dialing_for_data]
+  - stage: Defense evasion (network)
+    description: Com affiliated actors sign in through residential proxy networks and commercial VPNs.
+    attack: [T1090.002]
+    coverage: gap
+    gap_note: Planned. Needs an IP enrichment source for residential proxy and commercial VPN ranges.
+    sources: [unit42_2026_dialing_for_data]
+  - stage: Extortion
+    description: After exfiltration, Microsoft Teams messages go directly to employees claiming data theft and pointing to a Tor negotiation site.
+    attack: [T1534, T1657]
+    coverage: remediation_only
+    gap_note: Response guidance, not a detection. When the messages arrive, hunt every account for bulk file access over the prior 30 days (see sharepoint_bulk_access_scripted_client triage), and restrict external Teams chat to approved domains.
+    entries: [sharepoint_bulk_access_scripted_client]
+    sources: [unit42_2026_dialing_for_data]
+
+sources: [unit42_2026_dialing_for_data, gtig_2026_unc6671, push_2026_phishing_panel]

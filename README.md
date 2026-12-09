@@ -104,6 +104,21 @@ affiliate; the entries cover the endpoint steps that recur across reports.
 | Shadow copies deleted, safe mode boot | T1490, T1688 | Detected | `shadow_copy_deletion_or_safe_mode_boot` |
 | ESXi encryption | T1675, T1486 | Gap (planned) | |
 
+### Vortex
+
+Source: Unit 42's November 2026 report on Com affiliated vishing, which tracks the cluster as CL-CRI-1264 and says
+it mainly targets healthcare, pharmaceutical and other medical organizations. No victims are named here.
+
+| Stage | ATT&CK | Coverage | Entry |
+| --- | --- | --- | --- |
+| Vishing call as IT support | T1566.004 | Remediation only | Help desk verification and phishing resistant MFA, in the harden steps |
+| Credential relay on a lure domain named for the target | T1557 | Detected | `org_named_lure_domain_lookup`, `phishing_kit_backend_beacon` |
+| Attacker MFA device | T1098.005, T1078.004 | Detected | `mfa_registered_after_sign_in_from_new_ip`, `mfa_method_removed_then_registered` |
+| Scripted file collection | T1059.006, T1213.002, T1530 | Detected | `sharepoint_bulk_access_scripted_client` |
+| Scripted mailbox collection | T1114.002 | Gap (planned) | |
+| Residential proxies | T1090.002 | Gap (planned) | |
+| Extortion over Teams | T1534, T1657 | Remediation only | Response steps in `sharepoint_bulk_access_scripted_client` |
+
 ## Status
 
 Version 0.3.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor

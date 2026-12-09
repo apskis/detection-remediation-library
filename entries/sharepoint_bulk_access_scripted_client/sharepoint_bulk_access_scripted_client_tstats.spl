@@ -2,7 +2,7 @@
     where (Data_Access.action="read" OR Data_Access.action="downloaded") (Data_Access.vendor_product="*SharePoint*" OR Data_Access.vendor_product="*OneDrive*")
     by _time span=15m Data_Access.user
 | rename Data_Access.user as UserId
-| eval scripted=if(match(mvjoin(user_agents, " "), "(?i)python-requests|WindowsPowerShell|curl/|Go-http-client"), 1, 0)
+| eval scripted=if(match(mvjoin(user_agents, " "), "(?i)python-requests|python-httpx|WindowsPowerShell|curl/|Go-http-client|kiota-dotnet|Microsoft\.Graph\.Client"), 1, 0)
 | where (scripted=1 AND distinct_files>=50) OR distinct_files>=500
 | join type=left max=0 UserId
     [| tstats summariesonly=true values(Authentication.src) as signin_ips from datamodel=Authentication.Authentication

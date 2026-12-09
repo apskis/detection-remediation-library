@@ -1,0 +1,51 @@
+id: mfa_registered_after_sign_in_from_new_ip
+title: MFA method registered within 30 minutes of a sign in from an address new to the user (Entra ID)
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Straight after relaying the victim's password and MFA approval through a phishing proxy, the operator signs in from
+  its own infrastructure and registers an MFA device it controls, so it can come back without the victim. Unit 42 saw
+  this within minutes of the first sign in, with one phone model name reused across accounts.
+discriminator: >
+  A successful sign in from an IP address the user has not signed in from in the previous 14 days, followed within
+  30 minutes by "User registered security info" for the same user. Most real registrations happen from an address
+  the user already uses, or during onboarding.
+attack: [T1098.005, T1078.004]
+log_sources:
+  - platform: Microsoft Entra ID
+    log: Sign in logs (interactive and non interactive)
+    events: [Successful sign in]
+  - platform: Microsoft Entra ID
+    log: Audit logs (category UserManagement)
+    events: [User registered security info]
+    note: Activity name confirmed against Microsoft's audit activity reference.
+detect:
+  d3fend: [D3-UBA, D3-AZET]
+  sigma: [mfa_registered_after_sign_in_from_new_ip.yml]
+  spl:
+    - {name: "DRL: Entra MFA registered after sign in from new IP", file: mfa_registered_after_sign_in_from_new_ip.spl, schedule: "7 * * * *", earliest: "-14d", tstats: mfa_registered_after_sign_in_from_new_ip_tstats.spl, tstats_note: "Needs Entra sign ins in CIM Authentication with the client address in Authentication.src, and Entra audit logs in CIM Change with the activity name in All_Changes.command. Both must carry the user as the same UPN. Authentication holds every identity source, so add an Authentication.app or vendor_product filter if other sources share the model."}
+  tuning:
+    - The index search reads 14 days of sign ins every hour. If that is too heavy, use the tstats search or keep a summary index of user and IP first seen times.
+    - Suppress onboarding by excluding accounts created in the last 7 days, kept as a lookup with an end date.
+    - Raise severity when the new address belongs to a residential proxy or commercial VPN range, or when the registered device is a phone model the organization does not issue.
+  false_positives:
+    - New starters and users who replace a phone while travelling.
+    - Users whose home address changed after an ISP renumbering.
+  triage:
+    - Pull the sign in record and check the address, ASN, device and whether a known phishing domain was visited from the user's host shortly before (see org_named_lure_domain_lookup).
+    - Check which method was registered and its device name; list the user's other methods and when each was added.
+    - Look for the same device name registered on other accounts in the same week; Unit 42 notes model names are not indicators on their own, so treat a match as a lead.
+remediate:
+  contain:
+    - {action: "Delete the new method, revoke sessions and refresh tokens, and reset the password", owner: Identity operations, d3fend: [D3-CE, D3-CR, D3-ST]}
+    - {action: "Block the sign in address at Conditional Access while the account is reviewed", owner: Identity operations, d3fend: [D3-ITF]}
+  harden:
+    - {action: "Require a Temporary Access Pass or an existing strong method to register security info, through a Conditional Access policy on the Register security information user action", owner: Identity engineering, d3fend: [D3-MFA], sources: [unit42_2026_dialing_for_data]}
+    - {action: "Move high value users to phishing resistant MFA so a relayed sign in cannot complete", owner: Identity engineering, d3fend: [D3-MFA], sources: [unit42_2026_dialing_for_data]}
+actors: [vortex]
+industries: [life_sciences]
+sources: [unit42_2026_dialing_for_data]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Entra ID logs.

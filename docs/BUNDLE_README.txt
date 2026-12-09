@@ -6,8 +6,10 @@ WHAT IS IN HERE
   sigma/                  Sigma rules (status experimental). Some files hold correlation rules with their base rules.
   splunk/savedsearches.conf  Every SPL search as a saved search. All ship disabled.
   splunk/macros.conf      Data source macros (drl_okta, drl_o365, drl_entra_signin, ...). Edit these first.
-  splunk/lookups/         drl_device_code_allowlist.csv (device code search) and drl_rmm_allowlist.csv
-                          (approved remote access tools, lowercase process names).
+  splunk/lookups/         drl_device_code_allowlist.csv (device code search), drl_rmm_allowlist.csv
+                          (approved remote access tools, lowercase process names), and drl_org_names.csv
+                          plus drl_org_domains.csv (your brand tokens and your own domains, for the lure
+                          domain search; fill both before enabling it).
   splunk/spl/             The same searches as plain .spl files, to paste into the search bar.
   splunk/spl/tstats/      Every search again, written for CIM accelerated data models with tstats. Use these
                           when your data is mapped to the CIM and the data models are accelerated. Each saved

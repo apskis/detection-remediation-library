@@ -44,3 +44,9 @@ actors:
       HC3 profiles Qilin as an ongoing threat to healthcare, and it hit the UK pathology provider Synnovis in 2024.
       Healthcare and diagnostics are named targets; the rest of the sector runs the same Windows, VPN and backup
       estate that its affiliates encrypt.
+  - actor: vortex
+    relevance: high
+    why: >
+      Unit 42 reports that this cluster mainly targets healthcare, pharmaceutical and other medical organizations. It
+      uses the same help desk vishing, relay phishing and Microsoft 365 data theft playbook as Helix, against the
+      identity and SaaS stack the sector runs.

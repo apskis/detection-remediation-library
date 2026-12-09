@@ -2,14 +2,14 @@ id: sharepoint_bulk_access_scripted_client
 title: Bulk SharePoint or OneDrive file access by a scripting client
 status: experimental
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-09
 behavior: >
   With a stolen session the actor inventories SharePoint and pulls files with Python or PowerShell scripts, often from
   an address used only for exfiltration. Later intrusions log FileAccessed rather than FileDownloaded, which evades
   rules that only watch downloads.
 discriminator: >
   Many distinct files accessed or downloaded in 15 minutes with a scripting user agent (python-requests,
-  WindowsPowerShell, curl, Go), or an extreme volume from any client. Watching FileAccessed as well as FileDownloaded is the point.
+  python-httpx, WindowsPowerShell, curl, Go, or the Microsoft Graph SDK clients kiota-dotnet and Microsoft.Graph.Client), or an extreme volume from any client. Watching FileAccessed as well as FileDownloaded is the point.
 attack: [T1530, T1567.002, T1213.002]
 log_sources:
   - platform: Microsoft 365
@@ -23,9 +23,11 @@ detect:
   tuning:
     - Start with 50 files in 15 minutes for scripting clients and 500 for any client, then tune to your baseline.
     - Exclude backup, migration and eDiscovery service accounts by name, not by user agent.
+    - The Graph SDK user agents also come from legitimate apps. If they add noise, exclude the known apps by account rather than dropping the patterns, since Unit 42 saw the SDK used for exfiltration.
     - Raise severity when the client IP never appears in the user's sign in logs, a pattern seen in a Helix intrusion.
   false_positives:
     - Sanctioned migrations and backup tools that use Python or PowerShell.
+    - Internal tools built on the Microsoft Graph SDK that read files as a signed in user.
   triage:
     - Check whether the client IP appears in the user's sign in logs at all.
     - When an extortion message arrives from one account, run this search across all accounts for the prior 30 days; Helix sent extortion from a second account that showed no exfiltration.
@@ -36,9 +38,9 @@ remediate:
   harden:
     - {action: "Restrict SharePoint and OneDrive access from unmanaged devices to browser only with downloads blocked", owner: SaaS security, d3fend: [D3-ACH, D3-WSAM]}
     - {action: "Apply sensitivity labels and restrict search exposure for research, clinical and patient content", owner: Data governance, d3fend: [D3-DI, D3-UAP]}
-actors: [helix]
+actors: [helix, vortex]
 industries: [life_sciences]
-sources: [gtig_2026_blackfile, gtig_2026_unc6671, reliaquest_2026_helix, helix_case_study]
+sources: [gtig_2026_blackfile, gtig_2026_unc6671, reliaquest_2026_helix, unit42_2026_dialing_for_data, helix_case_study]
 validation:
   state: syntax_checked
   notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Microsoft 365 audit data.
