@@ -100,6 +100,35 @@ cyberscoop_2026_speedrunning:
   kind: threat_report
   admiralty: C2
 
+msft_2026_storm0940_artex:
+  title: "AI driven, large scale nation state campaign using ARTEX enables supply chain compromise"
+  publisher: Microsoft Threat Intelligence
+  date: 2026-10-21
+  url: https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/
+  kind: threat_report
+  admiralty: A2
+msft_2026_artex_defenders:
+  title: "What defenders need to know about ARTEX, the agentic AI framework threat actors abuse"
+  publisher: Microsoft Threat Intelligence
+  date: 2026-11-25
+  url: https://microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse
+  kind: threat_report
+  admiralty: A2
+gtig_2026_artex_friends:
+  title: "ARTEX and Friends: Enter Agentic Offensive Frameworks"
+  publisher: Google Threat Intelligence Group and Mandiant
+  date: 2026-10-30
+  url: https://cloud.google.com/blog/topics/threat-intelligence/artex-and-friends-enter-agentic-offensive-frameworks
+  kind: threat_report
+  admiralty: A2
+wiz_2026_artex_in_the_wild:
+  title: "ARTEX in the Wild: Storm-0940 Expands Targeting of IT and Software Vendors"
+  publisher: Wiz Research
+  date: 2026-10-22
+  url: https://www.wiz.io/blog/artex-in-the-wild-storm-0940-expands-targeting-of-it-and-software-vendors
+  kind: threat_report
+  admiralty: B2
+
 # Vendor documentation used to confirm log fields and event names.
 ms_entra_audit_activities:
   title: "Microsoft Entra audit log categories and activities"
@@ -124,4 +153,40 @@ ms_entra_device_code_flow:
   publisher: Microsoft Learn
   date: 2026-12-03
   url: https://learn.microsoft.com/entra/identity/conditional-access/policy-block-authentication-flows
+  kind: vendor_documentation
+ms_entra_error_codes:
+  title: "Microsoft Entra authentication and authorization error codes (50053, 50126, 7000215, 7000222)"
+  publisher: Microsoft Learn
+  date: 2026-12-09
+  url: https://learn.microsoft.com/entra/identity-platform/reference-error-codes
+  kind: vendor_documentation
+ms_entra_smart_lockout:
+  title: "Protect user accounts from attacks with Microsoft Entra smart lockout"
+  publisher: Microsoft Learn
+  date: 2026-12-09
+  url: https://learn.microsoft.com/entra/identity/authentication/howto-password-smart-lockout
+  kind: vendor_documentation
+ms_password_spray_playbook:
+  title: "Password spray investigation"
+  publisher: Microsoft Learn
+  date: 2026-12-09
+  url: https://learn.microsoft.com/security/zero-trust/security-operations-playbook-password-spray
+  kind: vendor_documentation
+ms_sp_signin_table:
+  title: "AADServicePrincipalSignInLogs table reference"
+  publisher: Microsoft Learn
+  date: 2026-12-09
+  url: https://learn.microsoft.com/azure/azure-monitor/reference/tables/aadserviceprincipalsigninlogs
+  kind: vendor_documentation
+ms_entra_secops_apps:
+  title: "Microsoft Entra security operations guide for applications"
+  publisher: Microsoft Learn
+  date: 2026-12-09
+  url: https://learn.microsoft.com/entra/architecture/security-operations-applications
+  kind: vendor_documentation
+ms_keyvault_logging:
+  title: "Azure Key Vault logging (AuditEvent, SecretGet)"
+  publisher: Microsoft Learn
+  date: 2026-12-09
+  url: https://learn.microsoft.com/azure/key-vault/general/logging
   kind: vendor_documentation

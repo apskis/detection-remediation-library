@@ -1,0 +1,45 @@
+id: entra_app_credential_added_or_role_self_assigned
+title: Application adds its own credentials or assigns itself a privileged role (Entra ID)
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Once inside a tenant through a trusted application, the actor adds new credentials to applications so access
+  survives a secret rotation, and changes users, groups and privileged roles. In one Storm-0940 intrusion a
+  ConnectWise management application assigned itself the Global Administrator role.
+discriminator: >
+  The identity that made the change is an application rather than a person, and either the role assignment target is
+  that same application, or one application both adds credentials and grants roles within an hour. People add app
+  credentials through change processes; applications rarely change their own roles.
+attack: [T1098.001, T1098.003]
+log_sources:
+  - platform: Microsoft Entra ID
+    log: Audit logs (Core Directory, categories ApplicationManagement and RoleManagement)
+    events: [Add service principal credentials, Update application - Certificates and secrets management, Add member to role]
+    note: Activity names confirmed against Microsoft's audit activity reference and security operations guide for applications.
+detect:
+  d3fend: [D3-UBA]
+  sigma: [entra_app_credential_added_or_role_self_assigned.yml]
+  spl:
+    - {name: "DRL: Entra application self role assignment or credential and role changes", file: entra_app_credential_added_or_role_self_assigned.spl, schedule: "*/15 * * * *", earliest: "-75m"}
+  tuning:
+    - The Sigma rules alert on any application initiated credential change or role grant; the SPL narrows to self assignment and to credential plus role changes by one identity within an hour.
+    - Allow list provisioning and governance applications that legitimately grant roles, by application ID.
+  false_positives:
+    - Identity governance or provisioning tools that manage role assignments and their own certificates.
+  triage:
+    - Name the application, its owner tenant and the role granted; a Global Administrator grant to an application is an incident until proven otherwise.
+    - Pull every audit event initiated by the application in the prior 24 hours, including user and group changes.
+remediate:
+  contain:
+    - {action: "Remove the role assignment and the added credentials, and disable the application's service principal", owner: Incident response, d3fend: [D3-UAP, D3-CE, D3-CR], sources: [msft_2026_storm0940_artex]}
+    - {action: "Rotate secrets the application could reach, starting with Key Vault secrets and other app credentials", owner: Incident response, d3fend: [D3-CRO]}
+  harden:
+    - {action: "Grant privileged directory roles only through Privileged Identity Management, and alert on any permanent role grant to an application", owner: Identity engineering, d3fend: [D3-UAP], sources: [ms_entra_secops_apps]}
+    - {action: "Restrict who can add credentials to applications with app management policies, and prefer certificates over secrets", owner: Identity engineering, d3fend: [D3-CH], sources: [ms_entra_secops_apps]}
+actors: [storm_0940]
+industries: [life_sciences]
+sources: [msft_2026_storm0940_artex, msft_2026_artex_defenders, ms_entra_audit_activities, ms_entra_secops_apps]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Entra data.

@@ -1,0 +1,49 @@
+id: entra_password_spray_many_accounts
+title: Password spray against many accounts from one address (Entra ID)
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Automated tooling sprays Microsoft 365 and Exchange Online accounts from a small set of addresses, mixing broad low
+  rate attempts with sustained attempts on chosen identities. Storm-0940's October 2026 spray produced more than
+  151,000 failed sign ins against 327 accounts, and lockout responses made up nearly 98 percent of it.
+discriminator: >
+  One source address failing sign ins for many distinct accounts in a short window, with bad password (50126) and
+  lockout (50053) results. A person mistyping a password fails for one account, not twenty.
+attack: [T1110.003]
+log_sources:
+  - platform: Microsoft Entra ID
+    log: Sign in logs (interactive and non interactive)
+    events: [ResultType 50126 (invalid username or password), ResultType 50053 (account locked or malicious IP blocked)]
+    note: >
+      Error codes confirmed against Microsoft's error code reference. In federated domains failed sign ins are logged
+      by the identity provider, not Entra ID.
+detect:
+  d3fend: [D3-ANET]
+  sigma: [entra_password_spray_many_accounts.yml]
+  spl:
+    - {name: "DRL: Entra password spray from one address", file: entra_password_spray_many_accounts.spl, schedule: "*/10 * * * *", earliest: "-20m"}
+  tuning:
+    - Start at 20 distinct accounts from one address in 10 minutes, then tune to your baseline.
+    - Exclude known shared egress addresses (VPN concentrators, proxies) only after checking they are not the source.
+    - Low and slow sprays stay under any per window threshold; Microsoft's playbook suggests also looking for regular timing and repeated user agents.
+  false_positives:
+    - A misconfigured service or a mail client with a stale password behind a shared egress address.
+  triage:
+    - List every account the address tried, then look for any successful or interrupted sign in from the same address.
+    - Check whether failures used legacy authentication protocols, which skip MFA.
+remediate:
+  contain:
+    - {action: "Block the source addresses with a Conditional Access named location, watching for a move to new addresses", owner: Identity engineering, d3fend: [D3-ITF], sources: [ms_password_spray_playbook]}
+    - {action: "Reset the password and revoke sessions for any account with a successful or interrupted sign in from the source", owner: Incident response, d3fend: [D3-PR, D3-ST], sources: [ms_password_spray_playbook]}
+  harden:
+    - {action: "Keep smart lockout on and review the lockout threshold and duration", owner: Identity engineering, d3fend: [D3-AL], sources: [ms_entra_smart_lockout]}
+    - {action: "Block legacy authentication with Conditional Access", owner: Identity engineering, d3fend: [D3-ACH], sources: [ms_password_spray_playbook]}
+    - {action: "Require phishing resistant MFA so a guessed password alone does not give access", owner: Identity engineering, d3fend: [D3-MFA], sources: [ms_password_spray_playbook]}
+    - {action: "Turn on password protection with a custom banned password list", owner: Identity engineering, d3fend: [D3-SPP]}
+actors: [storm_0940]
+industries: [life_sciences]
+sources: [msft_2026_storm0940_artex, wiz_2026_artex_in_the_wild, ms_entra_error_codes, ms_entra_smart_lockout, ms_password_spray_playbook]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Entra data.

@@ -1,0 +1,47 @@
+id: keyvault_bulk_secret_reads
+title: One identity reads many Key Vault secrets in a short window (Azure)
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  With privileged cloud access the actor reads secrets in bulk from several Azure Key Vaults, gaining credentials for
+  other systems. Microsoft reports bulk secret reads from Key Vaults in Storm-0940 intrusions.
+discriminator: >
+  A single identity reading many distinct secrets, or secrets across several vaults, within 15 minutes. Applications
+  normally read the same few secrets they were built to use.
+attack: [T1555.006]
+log_sources:
+  - platform: Azure Key Vault
+    log: Resource logs, category AuditEvent
+    events: [SecretGet]
+    note: >
+      Operation name and fields (identity, callerIpAddress, properties id) confirmed against Microsoft's Key Vault
+      logging reference. The caller's object ID is keyed by a claim URI inside identity.claim, and appid is the
+      application. Key Vault logging is off until a diagnostic setting sends AuditEvent somewhere.
+detect:
+  d3fend: [D3-RAPA]
+  sigma: [keyvault_bulk_secret_reads.yml]
+  spl:
+    - {name: "DRL: Key Vault bulk secret reads by one identity", file: keyvault_bulk_secret_reads.spl, schedule: "*/15 * * * *", earliest: "-30m"}
+  tuning:
+    - Start at 20 distinct secrets or 3 vaults per identity in 15 minutes, then tune to your baseline.
+    - Exclude deployment pipelines and secret sync tools by object ID, not by name.
+  false_positives:
+    - Deployment pipelines, secret scanners and backup tools that enumerate whole vaults.
+  triage:
+    - Identify the identity (user, service principal or user plus app) and whether it has read these vaults before.
+    - List every secret read and what each one unlocks, so rotation can be prioritized.
+remediate:
+  contain:
+    - {action: "Rotate every secret the identity read, starting with credentials for production and external services", owner: Cloud platform, d3fend: [D3-CRO], sources: [msft_2026_storm0940_artex]}
+    - {action: "Remove the identity's access to the vaults and revoke its credentials", owner: Incident response, d3fend: [D3-UAP, D3-CR]}
+  harden:
+    - {action: "Use Azure RBAC on vaults with least privilege per application, and separate vaults per application and environment", owner: Cloud platform, d3fend: [D3-UAP]}
+    - {action: "Restrict vault network access with the Key Vault firewall or private endpoints", owner: Cloud platform, d3fend: [D3-NRAM]}
+    - {action: "Turn on Key Vault AuditEvent logging for every vault and send it to the SIEM", owner: Cloud platform, sources: [ms_keyvault_logging]}
+actors: [storm_0940]
+industries: [life_sciences]
+sources: [msft_2026_storm0940_artex, ms_keyvault_logging]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; SPL reviewed but not yet run against live Key Vault logs.
