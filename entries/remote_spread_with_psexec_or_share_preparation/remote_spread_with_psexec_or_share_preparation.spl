@@ -1,0 +1,12 @@
+`drl_edr_process` ((process="*-accepteula*" process="*\\\\*" process="* -c *" process="* -f *" (process="*--password*" OR process="*--spread*"))
+    OR (process_name="net.exe" process="* share *" process="*/grant:everyone,full*")
+    OR (process_name="fsutil.exe" process="*SymlinkEvaluation*" (process="*R2R:1*" OR process="*R2L:1*")))
+| eval action=case(
+    match(process, "(?i)--(password|spread)"), "encryptor spread through PsExec",
+    match(process, "(?i)/grant:everyone,full"), "drive shared to Everyone",
+    true(), "remote symlink evaluation enabled")
+| rex field=process max_match=20 "\\\\\\\\(?<target_host>[^\\\\\s]+)"
+| stats count min(_time) as first_seen values(action) as actions values(target_host) as targets values(process) as commands values(user) as users by dest
+| eval target_count=mvcount(targets)
+| convert ctime(first_seen)
+| table first_seen dest actions target_count targets users commands count

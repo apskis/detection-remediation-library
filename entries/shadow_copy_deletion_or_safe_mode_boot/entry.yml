@@ -1,0 +1,43 @@
+id: shadow_copy_deletion_or_safe_mode_boot
+title: Shadow copies deleted, the shadow copy service disabled, or the host set to boot into safe mode
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Before encrypting, the Qilin encryptor and its operators delete volume shadow copies, disable the Volume Shadow
+  Copy service, and can set the host to reboot into safe mode, where most security tools do not load.
+discriminator: >
+  Command lines that delete all shadow copies, set the VSS service start mode to disabled, or set a safeboot option
+  with bcdedit. Backup software rarely does any of these, and never all of them on many hosts at once.
+attack: [T1490, T1688, T1047]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["vssadmin.exe delete shadows", "wmic shadowcopy delete", "wmic service vss ChangeStartMode Disabled", "bcdedit /set safeboot"]
+detect:
+  d3fend: [D3-PSA, D3-PLA]
+  sigma: [shadow_copy_deletion_or_safe_mode_boot.yml]
+  spl:
+    - {name: "DRL: Shadow copy deletion or safe mode boot set", file: shadow_copy_deletion_or_safe_mode_boot.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: shadow_copy_deletion_or_safe_mode_boot_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process."}
+  tuning:
+    - "Exclude named backup and imaging tools by host group and parent process together, never by process name alone."
+    - "Any hit on more than one host within an hour should be treated as ransomware staging."
+  false_positives:
+    - "Backup, imaging and storage management software that prunes shadow copies."
+    - "Administrators testing safe mode on a single host."
+  triage:
+    - "Check how many hosts ran the same command in the last hour and whether a remote execution tool (PsExec, a GPO task) started it."
+    - "Look for the encryptor's ransom note README-RECOVER-<id>.txt and the QLOG folder under the user's temp folder."
+remediate:
+  contain:
+    - {action: "Isolate affected hosts and disable the account that ran the command; assume domain admin compromise", owner: Incident response, d3fend: [D3-NI, D3-AL]}
+    - {action: "Clear any safeboot setting before the next reboot so the host does not start without its security tools", owner: Endpoint engineering, d3fend: [D3-SICA]}
+  harden:
+    - {action: "Keep immutable or offline backups that domain credentials cannot delete, and test restores", owner: Infrastructure}
+    - {action: "Block vssadmin, wmic shadowcopy and bcdedit safeboot use outside approved tools with attack surface reduction or application control", owner: Endpoint engineering, d3fend: [D3-EAL]}
+actors: [qilin]
+industries: [life_sciences]
+sources: [groupib_2024_qilin_revisited, talos_2025_qilin, acronis_2026_qilin]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

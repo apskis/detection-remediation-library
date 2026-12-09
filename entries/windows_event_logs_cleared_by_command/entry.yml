@@ -1,0 +1,41 @@
+id: windows_event_logs_cleared_by_command
+title: Windows event logs cleared from the command line
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Qilin operators and the encryptor clear every Windows event log that has records, using a PowerShell loop over
+  Get-WinEvent and the event log session ClearLog method; Talos also saw logs cleared with Mimikatz and Sophos saw
+  logs cleared on domain controllers and endpoints.
+discriminator: >
+  A command line that clears event logs: wevtutil cl, Clear-EventLog, or a ClearLog call. Normal administration
+  archives logs through policy and does not clear them by hand.
+attack: [T1685.005]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["wevtutil cl", "Clear-EventLog", "EventLogSession ClearLog"]
+detect:
+  d3fend: [D3-PSA]
+  sigma: [windows_event_logs_cleared_by_command.yml]
+  spl:
+    - {name: "DRL: Windows event logs cleared by command", file: windows_event_logs_cleared_by_command.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: windows_event_logs_cleared_by_command_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process. Script block logging (event 4104) catches loops that do not appear on the command line; the data model does not hold script blocks."}
+  tuning:
+    - "Also alert on Security event 1102 and System event 104 from your Windows event log source; those fire however the log was cleared."
+  false_positives:
+    - "Imaging or kiosk reset scripts that clear logs on rebuild."
+  triage:
+    - "Check which logs were cleared and whether the same account ran remote execution or encryption commands on other hosts."
+    - "Recover the cleared logs from the SIEM or a forwarder buffer; the local copy is gone."
+remediate:
+  contain:
+    - {action: "Isolate the host and disable the account that cleared the logs", owner: Incident response, d3fend: [D3-NI, D3-AL]}
+  harden:
+    - {action: "Forward Windows Security, System and PowerShell logs off the host in near real time so clearing does not erase the record", owner: Security engineering}
+    - {action: "Turn on PowerShell script block logging", owner: Endpoint engineering, d3fend: [D3-ACH]}
+actors: [qilin]
+industries: [life_sciences]
+sources: [groupib_2024_qilin_revisited, talos_2025_qilin, halcyon_2024_qilin_b, sophos_2024_qilin_chrome]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

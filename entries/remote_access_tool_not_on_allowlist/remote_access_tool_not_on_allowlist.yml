@@ -1,0 +1,37 @@
+title: Remote Access Tool Process Started
+id: e5ccd42b-aaf0-48c2-b161-ac585beadfcd
+status: experimental
+description: >
+  A remote monitoring and management or remote desktop tool started. Qilin affiliates install AnyDesk, ScreenConnect,
+  Splashtop, MeshAgent, NinjaRMM, Atera and cloudflared for persistence. Pair with an allowlist of approved tools.
+references:
+  - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+  - https://www.trendmicro.com/en/research/25/j/agenda-ransomware-deploys-linux-variant-on-windows-systems.html
+  - https://www.microsoft.com/en-us/security/blog/2026/09/24/beyond-ransomware-tracking-storm-2570-consistent-tradecraft-across-deployments/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.command-and-control
+  - attack.t1219.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    - Image|endswith:
+        - '\AnyDesk.exe'
+        - '\ScreenConnect.ClientService.exe'
+        - '\ScreenConnect.WindowsClient.exe'
+        - '\SRManager.exe'
+        - '\SRService.exe'
+        - '\AteraAgent.exe'
+        - '\NinjaRMMAgent.exe'
+        - '\remoting_host.exe'
+        - '\cloudflared.exe'
+        - '\Remotely_Agent.exe'
+    - Image|contains: '\meshagent'
+  condition: selection
+falsepositives:
+  - Approved remote support tools; filter them with an allowlist
+level: medium

@@ -82,6 +82,28 @@ included for its exposure through manufacturing and trusted vendor applications,
 | Bulk Key Vault secret reads | T1555.006 | Detected | `keyvault_bulk_secret_reads` |
 | Mail and data read through Graph | T1114.002 | Gap (planned) | |
 
+### Qilin
+
+Source: public reporting from HHS HC3, Cisco Talos, Trend Micro, Microsoft, Sophos, Group-IB, Halcyon, Blackpoint
+and Acronis. Healthcare and diagnostics are named targets. Qilin is ransomware as a service, so procedures vary by
+affiliate; the entries cover the endpoint steps that recur across reports.
+
+| Stage | ATT&CK | Coverage | Entry |
+| --- | --- | --- | --- |
+| VPN login with valid credentials, no MFA | T1078, T1133 | Remediation only | MFA on every VPN, in the actor file |
+| Edge device exploitation | T1190 | Remediation only | Patch and hide appliance management |
+| Remote access tools | T1219.002 | Detected | `remote_access_tool_not_on_allowlist` |
+| Local admin accounts | T1136.001 | Gap (planned) | |
+| EDR killer drivers | T1685, T1068, T1543.003 | Detected | `kernel_driver_service_created_by_command` |
+| Event logs cleared | T1685.005 | Detected | `windows_event_logs_cleared_by_command` |
+| WDigest caching, Restricted Admin and RDP turned on | T1112, T1003.001, T1021.001 | Detected | `credential_caching_or_rdp_enabled_by_registry_command` |
+| Browser and backup credentials through GPO | T1555.003, T1484.001 | Gap (planned) | |
+| Domain database copied | T1003.003 | Gap (planned) | |
+| Encryptor spread with PsExec | T1021.002, T1570, T1569.002 | Detected | `remote_spread_with_psexec_or_share_preparation` |
+| Data copied to cloud storage | T1567.002 | Detected | `cloud_storage_exfiltration_tool` |
+| Shadow copies deleted, safe mode boot | T1490, T1688 | Detected | `shadow_copy_deletion_or_safe_mode_boot` |
+| ESXi encryption | T1675, T1486 | Gap (planned) | |
+
 ## Status
 
 Version 0.2.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor

@@ -1,11 +1,13 @@
 Detection and Remediation Library v{version}
-Life sciences threat actors: detections in Sigma and Splunk SPL, each paired with its remediation.
+Life sciences threat actors: detections in Sigma and Splunk SPL (index and accelerated tstats), each paired
+with its remediation.
 
 WHAT IS IN HERE
   sigma/                  Sigma rules (status experimental). Some files hold correlation rules with their base rules.
   splunk/savedsearches.conf  Every SPL search as a saved search. All ship disabled.
   splunk/macros.conf      Data source macros (drl_okta, drl_o365, drl_entra_signin, ...). Edit these first.
-  splunk/lookups/         drl_device_code_allowlist.csv, used by the device code search.
+  splunk/lookups/         drl_device_code_allowlist.csv (device code search) and drl_rmm_allowlist.csv
+                          (approved remote access tools, lowercase process names).
   splunk/spl/             The same searches as plain .spl files, to paste into the search bar.
   splunk/spl/tstats/      Every search again, written for CIM accelerated data models with tstats. Use these
                           when your data is mapped to the CIM and the data models are accelerated. Each saved

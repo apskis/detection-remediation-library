@@ -1,0 +1,7 @@
+`drl_edr_process` process_name IN ("AnyDesk.exe", "ScreenConnect.ClientService.exe", "ScreenConnect.WindowsClient.exe", "SRManager.exe", "SRService.exe", "AteraAgent.exe", "NinjaRMMAgent.exe", "remoting_host.exe", "cloudflared.exe", "Remotely_Agent.exe", "meshagent*")
+| eval tool=lower(replace(process_name, "(?i)^(meshagent).*$", "\1"))
+| lookup drl_rmm_allowlist.csv tool OUTPUT approved
+| where isnull(approved)
+| stats count min(_time) as first_seen max(_time) as last_seen values(process_name) as process_names values(parent_process_name) as parents values(user) as users by dest tool
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen dest tool process_names parents users count
