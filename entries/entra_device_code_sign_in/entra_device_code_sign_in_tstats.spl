@@ -1,0 +1,6 @@
+| tstats summariesonly=true count min(_time) as first_seen max(_time) as last_seen values(Authentication.src) as src_ip values(Authentication.app) as app from datamodel=Authentication.Authentication
+    where Authentication.action="success" Authentication.authentication_method="deviceCode"
+    by Authentication.user
+| rename Authentication.user as user
+| search NOT [| inputlookup drl_device_code_allowlist.csv | fields user]
+| convert ctime(first_seen) ctime(last_seen)

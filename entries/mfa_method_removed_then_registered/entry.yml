@@ -22,8 +22,8 @@ detect:
   d3fend: [D3-UBA, D3-ANET]
   sigma: [mfa_method_removed_then_registered.yml]
   spl:
-    - {name: "DRL: Okta MFA factors reset then new factor enrolled", file: okta_mfa_reset_then_enrolled.spl, schedule: "*/30 * * * *", earliest: "-90m"}
-    - {name: "DRL: Entra security info deleted then registered", file: entra_security_info_deleted_then_registered.spl, schedule: "*/30 * * * *", earliest: "-90m"}
+    - {name: "DRL: Okta MFA factors reset then new factor enrolled", file: okta_mfa_reset_then_enrolled.spl, schedule: "*/30 * * * *", earliest: "-90m", tstats: okta_mfa_reset_then_enrolled_tstats.spl, tstats_note: "Needs Okta System Log events mapped into CIM Change with the event type in All_Changes.command, the affected user in All_Changes.user and the actor in All_Changes.src_user. Check with | tstats count from datamodel=Change by All_Changes.command and use the index search if the factor events are missing."}
+    - {name: "DRL: Entra security info deleted then registered", file: entra_security_info_deleted_then_registered.spl, schedule: "*/30 * * * *", earliest: "-90m", tstats: entra_security_info_deleted_then_registered_tstats.spl, tstats_note: "Needs Entra audit logs mapped into CIM Change with the activity name in All_Changes.command, the changed account in All_Changes.user and the actor in All_Changes.src_user. Some mappings put the changed account in All_Changes.object instead; swap the field if so. Check with | tstats count from datamodel=Change by All_Changes.command."}
   tuning:
     - Treat resets performed by help desk accounts as higher risk, since vishing crews target the help desk.
     - Suppress for accounts in an approved device migration list, kept as a lookup with an end date.

@@ -19,7 +19,7 @@ detect:
   d3fend: [D3-FAPA, D3-UDTA, D3-RAPA]
   sigma: [sharepoint_bulk_access_scripted_client.yml]
   spl:
-    - {name: "DRL: SharePoint bulk file access by scripting client", file: sharepoint_bulk_access_scripted_client.spl, schedule: "*/15 * * * *", earliest: "-90m"}
+    - {name: "DRL: SharePoint bulk file access by scripting client", file: sharepoint_bulk_access_scripted_client.spl, schedule: "*/15 * * * *", earliest: "-90m", tstats: sharepoint_bulk_access_scripted_client_tstats.spl, tstats_note: "Needs SharePoint and OneDrive audit records in the CIM Data_Access data model (CIM 5.1 or later) with the file in Data_Access.object_id and the client in Data_Access.user_agent. A window counts as scripted when any request in it used a scripted client, which is looser than the index search. Check with | tstats count from datamodel=Data_Access by Data_Access.vendor_product Data_Access.action and adjust the vendor_product filter to your values."}
   tuning:
     - Start with 50 files in 15 minutes for scripting clients and 500 for any client, then tune to your baseline.
     - Exclude backup, migration and eDiscovery service accounts by name, not by user agent.

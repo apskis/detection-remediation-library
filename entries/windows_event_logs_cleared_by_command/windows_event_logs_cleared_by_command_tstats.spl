@@ -1,0 +1,7 @@
+| tstats summariesonly=true count min(_time) as first_seen max(_time) as last_seen from datamodel=Endpoint.Processes
+    where (Processes.process_name="wevtutil.exe" (Processes.process="* cl *" OR Processes.process="* clear-log *")) OR Processes.process="*Clear-EventLog*" OR Processes.process="*ClearLog(*" OR Processes.process="*Remove-EventLog*"
+    by Processes.dest Processes.user Processes.parent_process_name Processes.process
+| rename Processes.* as *
+| stats sum(count) as count min(first_seen) as first_seen max(last_seen) as last_seen values(process) as commands values(parent_process_name) as parents values(user) as users by dest
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen dest users parents commands count

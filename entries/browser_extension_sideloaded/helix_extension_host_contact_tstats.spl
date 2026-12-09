@@ -1,0 +1,12 @@
+| tstats summariesonly=true count min(_time) as first_seen from datamodel=Network_Resolution.DNS
+    where DNS.query="*oskeysetup.com"
+    by DNS.src DNS.query
+| rename DNS.* as *
+| append
+    [| tstats summariesonly=true count min(_time) as first_seen from datamodel=Web.Web
+        where Web.url="*oskeysetup.com*"
+        by Web.src Web.user Web.url
+    | rename Web.* as *]
+| eval indicator="oskeysetup.com"
+| stats sum(count) as count min(first_seen) as first_seen values(user) as user values(query) as query values(url) as url by src indicator
+| convert ctime(first_seen)

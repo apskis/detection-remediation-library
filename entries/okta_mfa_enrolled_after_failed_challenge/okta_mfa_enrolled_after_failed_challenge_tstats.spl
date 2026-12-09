@@ -1,0 +1,18 @@
+| tstats summariesonly=true count from datamodel=Authentication.Authentication
+    where Authentication.action="failure" (Authentication.signature="user.authentication.auth_via_mfa" OR Authentication.signature="user.mfa.okta_verify.deny_push")
+    by _time span=1s Authentication.user Authentication.src
+| rename Authentication.user as user, Authentication.src as src_ip
+| eval stage="fail"
+| append
+    [| tstats summariesonly=true count from datamodel=Change.All_Changes
+        where All_Changes.command="user.mfa.factor.activate"
+        by _time span=1s All_Changes.user All_Changes.src
+    | rename All_Changes.user as user, All_Changes.src as src_ip
+    | eval stage="enroll"]
+| eval fail_ip=if(stage="fail", src_ip, null())
+| sort 0 _time
+| streamstats time_window=15m count(eval(stage="fail")) as recent_failures values(fail_ip) as failure_ips by user
+| where stage="enroll" AND recent_failures>0
+| eval same_ip_count=mvcount(mvmap(failure_ips, if(failure_ips==src_ip, failure_ips, null())))
+| eval new_ip_vs_failure=if(isnull(same_ip_count) OR same_ip_count=0, "yes", "no")
+| table _time user src_ip recent_failures failure_ips new_ip_vs_failure

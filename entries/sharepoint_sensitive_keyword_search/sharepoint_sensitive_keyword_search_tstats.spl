@@ -1,0 +1,10 @@
+| tstats summariesonly=true count min(_time) as first_seen max(_time) as last_seen values(Data_Access.object) as queries values(Data_Access.src) as client_ips from datamodel=Data_Access.Data_Access
+    where Data_Access.signature="SearchQueryInitiatedSharePoint"
+    by Data_Access.user
+| rename Data_Access.user as UserId
+| eval queries=mvfilter(match(queries, "(?i)\bconfidential\b|\bssn\b|social security"))
+| where isnotnull(queries)
+| eval searches=count, distinct_queries=mvcount(queries)
+| eval severity=if(distinct_queries>=3, "high", "medium")
+| convert ctime(first_seen) ctime(last_seen)
+| table UserId searches distinct_queries queries client_ips first_seen last_seen severity

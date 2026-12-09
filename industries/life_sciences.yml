@@ -38,3 +38,9 @@ actors:
       Not named against the sector in public reporting. It targets manufacturing, chemicals and software, and reached
       customers through a trusted vendor application with broad Microsoft Graph permissions, an exposure many life
       sciences organizations share through manufacturing operations and SaaS integrations.
+  - actor: qilin
+    relevance: high
+    why: >
+      HC3 profiles Qilin as an ongoing threat to healthcare, and it hit the UK pathology provider Synnovis in 2024.
+      Healthcare and diagnostics are named targets; the rest of the sector runs the same Windows, VPN and backup
+      estate that its affiliates encrypt.

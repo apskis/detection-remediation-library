@@ -1,0 +1,42 @@
+id: kernel_driver_service_created_by_command
+title: Kernel driver service created from the command line, or a driver Qilin abuses to kill EDR
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Qilin affiliates bring their own vulnerable or malicious drivers to stop security tools: they create and start a
+  kernel service with sc (a driver named dark.sys), and loaders drop drivers such as rwdrv.sys (a renamed
+  ThrottleStop driver), hlpdrv.sys, eskle.sys and TPwSav.sys.
+discriminator: >
+  sc.exe creating a service of type kernel, or any command line naming one of the publicly reported driver files.
+  Driver installs from real vendors come through signed installers and rarely use sc create type= kernel by hand.
+attack: [T1685, T1068, T1543.003]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["sc create <name> type= kernel binPath= <driver>.sys", "rwdrv.sys, hlpdrv.sys, eskle.sys, TPwSav.sys, dark.sys"]
+detect:
+  d3fend: [D3-PSA, D3-DLIC]
+  sigma: [kernel_driver_service_created_by_command.yml]
+  spl:
+    - {name: "DRL: Kernel driver service created by command or Qilin EDR killer driver", file: kernel_driver_service_created_by_command.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: kernel_driver_service_created_by_command_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes. Driver loads themselves (Sysmon event 6) and kernel service installs (System event 7045) are not in this data model; alert on those from their own sources too."}
+  tuning:
+    - "Driver file names are easy to change. Treat them as a hunting aid and keep the sc type= kernel match as the main signal."
+    - "Turn on the Microsoft vulnerable driver blocklist and alert on its blocks."
+  false_positives:
+    - "Hardware vendor tools and older installers that create kernel services with sc."
+  triage:
+    - "Check whether the EDR agent on the host stopped reporting after the driver service was created."
+    - "Pull the driver file, check its signer and compare with the Microsoft vulnerable driver blocklist."
+remediate:
+  contain:
+    - {action: "Isolate the host through the network if the EDR agent has stopped, since EDR isolation may no longer work", owner: Incident response, d3fend: [D3-NI]}
+  harden:
+    - {action: "Enable the Microsoft vulnerable driver blocklist and hypervisor protected code integrity (memory integrity)", owner: Endpoint engineering, d3fend: [D3-DLIC]}
+    - {action: "Turn on EDR tamper protection and alert when an agent stops reporting", owner: Security engineering}
+actors: [qilin]
+industries: [life_sciences]
+sources: [talos_2025_qilin, talos_2026_qilin_edr_killer, trend_2025_agenda_linux_on_windows, blackpoint_2025_qilin_byovd]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

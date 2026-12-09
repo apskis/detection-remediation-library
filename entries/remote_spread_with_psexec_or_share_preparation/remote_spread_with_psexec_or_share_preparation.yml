@@ -1,0 +1,71 @@
+title: Encryptor Style Arguments Passed Through PsExec
+id: c79b54d0-ec27-4a92-8df3-006558f20cfd
+status: experimental
+description: >
+  A PsExec style command line copied and ran a binary on a remote host with password or spread arguments. The Qilin
+  encryptor spreads this way with an embedded copy of PsExec written under a random name.
+references:
+  - https://www.group-ib.com/blog/qilin-revisited/
+  - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.lateral-movement
+  - attack.t1021.002
+  - attack.t1570
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_psexec:
+    CommandLine|contains|all:
+      - '-accepteula'
+      - '\\'
+      - ' -c '
+      - ' -f '
+  selection_args:
+    CommandLine|contains:
+      - '--password'
+      - '--spread'
+  condition: all of selection_*
+falsepositives:
+  - Unlikely; software deployment with PsExec does not pass these arguments
+level: critical
+---
+title: Drive Shared to Everyone or Remote Symlink Evaluation Enabled
+id: 26377778-2b43-4db9-935f-a2e40157a58e
+status: experimental
+description: >
+  A whole drive was shared with full control for Everyone, or remote symbolic link evaluation was enabled. Qilin
+  operators and the encryptor do both so files on other hosts can be reached and encrypted.
+references:
+  - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+  - https://www.group-ib.com/blog/qilin-revisited/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.lateral-movement
+  - attack.t1021.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_share:
+    Image|endswith: '\net.exe'
+    CommandLine|contains|all:
+      - ' share '
+      - ':\'
+      - '/grant:everyone,full'
+  selection_symlink:
+    Image|endswith: '\fsutil.exe'
+    CommandLine|contains|all:
+      - 'SymlinkEvaluation'
+    CommandLine|contains:
+      - 'R2R:1'
+      - 'R2L:1'
+  condition: 1 of selection_*
+falsepositives:
+  - File server administration where a share to Everyone is intended
+level: high

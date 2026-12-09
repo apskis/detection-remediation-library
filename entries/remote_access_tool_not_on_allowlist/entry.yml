@@ -1,0 +1,43 @@
+id: remote_access_tool_not_on_allowlist
+title: Remote access tool running that is not on the approved list
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Qilin affiliates install remote monitoring and management tools for persistence and hands on access: AnyDesk
+  (including through Atera), ScreenConnect, Splashtop, Chrome Remote Desktop, MeshAgent, NinjaRMM and a cloudflared
+  tunnel service. Trend Micro saw a Linux encryptor launched through Splashtop.
+discriminator: >
+  A remote access tool process on a host where that tool is not approved. Most organizations standardize on one or
+  two tools, so any other is worth a look.
+attack: [T1219.002]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["AnyDesk.exe", "ScreenConnect client", "SRManager.exe (Splashtop)", "AteraAgent.exe", "NinjaRMMAgent.exe", "meshagent*.exe", "cloudflared.exe"]
+detect:
+  d3fend: [D3-PSA, D3-EAL]
+  sigma: [remote_access_tool_not_on_allowlist.yml]
+  spl:
+    - {name: "DRL: Remote access tool not on allowlist", file: remote_access_tool_not_on_allowlist.spl, schedule: "*/30 * * * *", earliest: "-60m", tstats: remote_access_tool_not_on_allowlist_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes. Uses the same drl_rmm_allowlist.csv lookup as the index search."}
+  tuning:
+    - "Add each approved tool to splunk/lookups/drl_rmm_allowlist.csv as a lowercase process name with approved set to yes (for example anydesk.exe,yes); leave it empty to see every tool for a baseline. MeshAgent is listed as meshagent."
+    - "Renamed agents (MeshAgent renamed per victim) match on the meshagent prefix; add hashes or signers from your EDR if you can."
+  false_positives:
+    - "IT and vendor support staff using a tool that was never added to the allowlist."
+    - "Personal remote access on unmanaged machines."
+  triage:
+    - "Ask the device owner and IT whether the tool is expected, and check how it was installed (an RMM installer, an MSI, a script)."
+    - "Look at the tool's own logs for inbound session sources and times."
+remediate:
+  contain:
+    - {action: "Uninstall the tool, block its signer and domains, and isolate the host if the install was not approved", owner: Incident response, d3fend: [D3-NI, D3-OTF]}
+  harden:
+    - {action: "Allow only approved remote access tools with application control, and block the rest by signer", owner: Endpoint engineering, d3fend: [D3-EAL]}
+    - {action: "Block the cloud relay domains of unapproved remote access tools at the proxy", owner: Network engineering, d3fend: [D3-OTF]}
+actors: [qilin]
+industries: [life_sciences]
+sources: [talos_2025_qilin, trend_2025_agenda_linux_on_windows, msft_2026_storm2570]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

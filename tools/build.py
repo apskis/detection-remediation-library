@@ -3,7 +3,8 @@
 
 Output: dist/detection_remediation_library_v<version>.zip plus a SHA256SUMS file. The zip holds:
   sigma/                 every Sigma rule file
-  splunk/                savedsearches.conf (all searches, disabled), macros.conf, lookups/, and one .spl per search
+  splunk/                savedsearches.conf (all searches, disabled), macros.conf, lookups/, one .spl per search,
+                         and spl/tstats/ with the same searches for CIM accelerated data models
   navigator/             ATT&CK Navigator layers per actor and per industry
   library.json           entries, actors, industries and sources in one file
   library.csv            one row per entry
@@ -68,6 +69,25 @@ def savedsearches(lib):
                 "alert.severity = 4",
                 "",
             ]
+            if s.get("tstats"):
+                tspl = (e["_dir"] / s["tstats"]).read_text()
+                note = f" Data model variant: {s['tstats_note'].strip()}" if s.get("tstats_note") else " Data model variant."
+                out += [
+                    f"[{s['name']} (tstats)]",
+                    f"description = {desc}{note}",
+                    f"search = {conf_search(tspl)}",
+                    f"cron_schedule = {s.get('schedule', '*/30 * * * *')}",
+                    f"dispatch.earliest_time = {s.get('earliest', '-60m')}",
+                    "dispatch.latest_time = now",
+                    "enableSched = 0",
+                    "disabled = 1",
+                    "alert_type = number of events",
+                    "alert_comparator = greater than",
+                    "alert_threshold = 0",
+                    "alert.track = 1",
+                    "alert.severity = 4",
+                    "",
+                ]
     return "\n".join(out)
 
 
@@ -130,7 +150,7 @@ def main():
     stage = dist / name
     if stage.exists():
         shutil.rmtree(stage)
-    for d in ("sigma", "splunk/spl", "splunk/lookups", "navigator"):
+    for d in ("sigma", "splunk/spl", "splunk/spl/tstats", "splunk/lookups", "navigator"):
         (stage / d).mkdir(parents=True)
 
     for e in lib["entries"].values():
@@ -138,6 +158,8 @@ def main():
             shutil.copy(e["_dir"] / f, stage / "sigma" / f)
         for s in e["detect"]["spl"]:
             shutil.copy(e["_dir"] / s["file"], stage / "splunk/spl" / s["file"])
+            if s.get("tstats"):
+                shutil.copy(e["_dir"] / s["tstats"], stage / "splunk/spl/tstats" / s["tstats"])
     (stage / "splunk/savedsearches.conf").write_text(savedsearches(lib))
     shutil.copy(ROOT / "splunk/macros.conf", stage / "splunk/macros.conf")
     for p in (ROOT / "splunk/lookups").iterdir():

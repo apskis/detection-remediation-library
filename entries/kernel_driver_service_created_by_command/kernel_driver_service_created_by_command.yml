@@ -1,0 +1,60 @@
+title: Kernel Driver Service Created With sc
+id: cd4e1574-99f9-4e9b-bdbd-71443d3692e9
+status: experimental
+description: >
+  sc.exe created a service of type kernel. Qilin affiliates create and start kernel services for drivers that stop
+  security tools.
+references:
+  - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\sc.exe'
+    CommandLine|contains|all:
+      - 'create'
+      - 'type='
+      - 'kernel'
+  condition: selection
+falsepositives:
+  - Hardware vendor tools and older installers
+level: high
+---
+title: Command Line Names a Driver Used by Qilin EDR Killers
+id: c3e6b0e4-eb44-46f1-987c-fc4072b6da1a
+status: experimental
+description: >
+  A command line named a driver file that public reporting ties to Qilin EDR killers. File names are easy to change, so
+  treat this as a hunting aid.
+references:
+  - https://blog.talosintelligence.com/qilin-edr-killer/
+  - https://www.trendmicro.com/en/research/25/j/agenda-ransomware-deploys-linux-variant-on-windows-systems.html
+  - https://blackpointcyber.com/blog/qilin-ransomware-and-the-hidden-dangers-of-byovd/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|contains:
+      - 'rwdrv.sys'
+      - 'hlpdrv.sys'
+      - 'eskle.sys'
+      - 'TPwSav.sys'
+      - 'dark.sys'
+  condition: selection
+falsepositives:
+  - Unlikely
+level: high

@@ -1,0 +1,44 @@
+id: credential_caching_or_rdp_enabled_by_registry_command
+title: Registry changed from the command line to cache plaintext credentials or open RDP
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Qilin affiliates set WDigest UseLogonCredential to 1 so Windows keeps plaintext passwords in memory for Mimikatz,
+  set DisableRestrictedAdmin to 0 to allow pass the hash over RDP, and set fDenyTSConnections to 0 to turn RDP on
+  before moving laterally.
+discriminator: >
+  reg.exe or PowerShell writing UseLogonCredential, DisableRestrictedAdmin or fDenyTSConnections. Group Policy sets
+  these through its own engine, not through reg add on a command line.
+attack: [T1112, T1003.001, T1021.001]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["reg add ... WDigest /v UseLogonCredential", "reg add ... Lsa /v DisableRestrictedAdmin", "reg add ... Terminal Server /v fDenyTSConnections"]
+detect:
+  d3fend: [D3-PSA]
+  sigma: [credential_caching_or_rdp_enabled_by_registry_command.yml]
+  spl:
+    - {name: "DRL: Credential caching or RDP enabled by registry command", file: credential_caching_or_rdp_enabled_by_registry_command.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: credential_caching_or_rdp_enabled_by_registry_command_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process. Registry writes made by other tools only appear in CIM Endpoint.Registry, which this search does not read."}
+  tuning:
+    - "Exclude build and imaging task sequences by host group."
+    - "If you collect registry events (Sysmon 13), also alert on the three values changing by any process."
+  false_positives:
+    - "Build scripts that enable RDP on new servers."
+    - "Legacy applications that need WDigest, which should be retired."
+  triage:
+    - "Check for LSASS access or credential tools (Mimikatz, netpass, browser password tools) on the host in the following hour."
+    - "List RDP logons (4624 type 10) to and from the host after the change."
+remediate:
+  contain:
+    - {action: "Reset UseLogonCredential to 0 and DisableRestrictedAdmin to its prior value, and reset the passwords of every account that logged on to the host since the change", owner: Incident response, d3fend: [D3-CRO]}
+    - {action: "Isolate the host if credential tools ran", owner: Incident response, d3fend: [D3-NI]}
+  harden:
+    - {action: "Turn on LSA protection and Credential Guard so cleartext caching and LSASS reads fail", owner: Endpoint engineering, d3fend: [D3-PH]}
+    - {action: "Allow RDP only from management hosts through host firewall policy", owner: Network engineering, d3fend: [D3-ITF]}
+actors: [qilin]
+industries: [life_sciences]
+sources: [talos_2025_qilin, talos_2026_qilin_japan]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

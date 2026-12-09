@@ -21,7 +21,7 @@ detect:
   d3fend: [D3-UBA]
   sigma: [entra_app_credential_added_or_role_self_assigned.yml]
   spl:
-    - {name: "DRL: Entra application self role assignment or credential and role changes", file: entra_app_credential_added_or_role_self_assigned.spl, schedule: "*/15 * * * *", earliest: "-75m"}
+    - {name: "DRL: Entra application self role assignment or credential and role changes", file: entra_app_credential_added_or_role_self_assigned.spl, schedule: "*/15 * * * *", earliest: "-75m", tstats: entra_app_credential_added_or_role_self_assigned_tstats.spl, tstats_note: "Needs Entra audit logs mapped into CIM Change with the activity name in All_Changes.command and the initiator in All_Changes.src_user. The data model does not say whether the initiator was an application or a person, so user initiated changes also appear, and self assignment only matches when the initiator and target use the same name or ID. Check with | tstats count from datamodel=Change by All_Changes.command and use the index search if the activities are missing."}
   tuning:
     - The Sigma rules alert on any application initiated credential change or role grant; the SPL narrows to self assignment and to credential plus role changes by one identity within an hour.
     - Allow list provisioning and governance applications that legitimately grant roles, by application ID.

@@ -1,0 +1,10 @@
+| tstats summariesonly=true count values(All_Changes.src_user) as initiated_by from datamodel=Change.All_Changes
+    where (All_Changes.command="User deleted security info" OR All_Changes.command="Admin deleted security info" OR All_Changes.command="User registered security info") All_Changes.status="success"
+    by _time span=1s All_Changes.user All_Changes.command
+| rename All_Changes.user as user, All_Changes.command as activity
+| eval stage=if(activity="User registered security info", "register", "delete")
+| eval deleted_by=if(stage="delete", initiated_by, null())
+| sort 0 _time
+| streamstats time_window=60m count(eval(stage="delete")) as deletions values(deleted_by) as deleted_by by user
+| where stage="register" AND deletions>0
+| table _time user activity deletions deleted_by

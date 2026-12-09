@@ -96,7 +96,8 @@ def main():
             if i not in industries:
                 err(f"{label}: unknown industry '{i}'")
 
-        listed = set(e["detect"]["sigma"]) | {s["file"] for s in e["detect"]["spl"]} | {"entry.yml"}
+        listed = (set(e["detect"]["sigma"]) | {s["file"] for s in e["detect"]["spl"]}
+                  | {s["tstats"] for s in e["detect"]["spl"] if s.get("tstats")} | {"entry.yml"})
         on_disk = {p.name for p in e["_dir"].iterdir() if p.is_file()}
         for f in sorted(listed - on_disk):
             err(f"{label}: listed file missing: {f}")
@@ -158,6 +159,17 @@ def main():
                 for m in re.findall(r"`(drl_[a-z0-9_]+)`", text):
                     if f"[{m}]" not in (ROOT / "splunk/macros.conf").read_text():
                         err(f"{label}/{s['file']}: macro {m} not defined in splunk/macros.conf")
+            tp = e["_dir"] / s.get("tstats", "")
+            if s.get("tstats") and tp.exists():
+                text = tp.read_text()
+                if not re.match(r"\s*\|\s*tstats\s", text):
+                    err(f"{label}/{s['tstats']}: tstats variant must start with | tstats")
+                if "summariesonly=true" not in text.split("\n", 1)[0]:
+                    err(f"{label}/{s['tstats']}: tstats variant must read accelerated summaries (summariesonly=true)")
+                if "datamodel=" not in text:
+                    err(f"{label}/{s['tstats']}: tstats variant must name a data model")
+                if "`drl_" in text:
+                    err(f"{label}/{s['tstats']}: tstats variant reads data models, not drl_ index macros")
 
     for aid, a in lib["actors"].items():
         label = f"actors/{a['_file'].name}"
@@ -200,7 +212,8 @@ def main():
     n = lib["entries"]
     print(f"\n{len(n)} entries, {len(lib['actors'])} actors, {len(industries)} industries, "
           f"{sum(len(e['detect']['sigma']) for e in n.values())} Sigma files, "
-          f"{sum(len(e['detect']['spl']) for e in n.values())} SPL searches: "
+          f"{sum(len(e['detect']['spl']) for e in n.values())} SPL searches, "
+          f"{sum(1 for e in n.values() for s in e['detect']['spl'] if s.get('tstats'))} tstats variants: "
           f"{len(errors)} errors, {len(warnings)} warnings")
     return 1 if errors else 0
 

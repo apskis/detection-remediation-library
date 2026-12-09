@@ -1,0 +1,8 @@
+| tstats summariesonly=true count min(_time) as first_seen from datamodel=Endpoint.Processes
+    where (Processes.process_name="chrome.exe" OR Processes.process_name="msedge.exe" OR Processes.process_name="brave.exe") Processes.process="*--load-extension*"
+    NOT (Processes.parent_process_name="chromedriver.exe" OR Processes.parent_process_name="msedgedriver.exe")
+    by Processes.dest Processes.user Processes.parent_process_name Processes.process
+| rename Processes.* as *
+| rex field=process "--load-extension=\"?(?<extension_path>[^\" ]+)"
+| stats sum(count) as count min(first_seen) as first_seen values(extension_path) as extension_path values(parent_process_name) as parent values(user) as user by dest
+| convert ctime(first_seen)

@@ -1,0 +1,39 @@
+title: Cloud Storage Transfer Tool Started
+id: 02375c89-3722-49ac-9d70-ab5b91cb9933
+status: experimental
+description: >
+  Rclone, s5cmd, the Cyberduck command line client or WinSCP started with copy, sync or upload arguments. Qilin
+  affiliates use these to move data to Backblaze or S3 before encrypting.
+references:
+  - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+  - https://www.microsoft.com/en-us/security/blog/2026/09/24/beyond-ransomware-tracking-storm-2570-consistent-tradecraft-across-deployments/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.exfiltration
+  - attack.t1567.002
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_tool:
+    - Image|endswith:
+        - '\rclone.exe'
+        - '\s5cmd.exe'
+        - '\duck.exe'
+        - '\WinSCP.exe'
+        - '\WinSCP.com'
+    - OriginalFileName: 'rclone.exe'
+  selection_args:
+    CommandLine|contains:
+      - ' copy '
+      - ' sync '
+      - ' cp '
+      - ' --upload'
+      - ' put '
+      - '/command'
+  condition: all of selection_*
+falsepositives:
+  - Data engineering and backup jobs
+level: medium

@@ -1,0 +1,112 @@
+id: qilin
+name: Qilin
+updated: 2026-12-09
+summary: >
+  Ransomware as a service operating since 2022, first as Agenda. Affiliates keep most of each ransom and use double
+  extortion: they steal data, then encrypt Windows, Linux and VMware ESXi systems. Access usually comes from valid VPN
+  credentials without MFA or from exploited edge devices; affiliates then spread with PsExec and Group Policy, kill
+  EDR with vulnerable drivers, clear logs and delete backups. Healthcare is a steady share of its victims, including
+  the 2024 attack on the UK pathology provider Synnovis.
+motivation: financial
+attribution_confidence: moderate
+
+aliases:
+  - {name: Agenda, type: former_name, tracked_by: "HC3, MITRE", relationship: "Name used at launch in 2022 before the Qilin rebrand", sources: [hc3_2024_qilin, mitre_s1242_qilin]}
+  - {name: Water Galura, type: cluster, tracked_by: Trend Micro, relationship: "Trend Micro's name for the operators of the Qilin service", sources: [trend_2025_agenda_linux_on_windows]}
+  - {name: Phantom Mantis, type: cluster, tracked_by: PRODAFT, relationship: "Reported as PRODAFT's name for the group, in news coverage of a PRODAFT alert", sources: [bleeping_2025_qilin_fortinet]}
+  - {name: Storm-2570, type: affiliate, tracked_by: Microsoft, relationship: "An affiliate that deploys Qilin among other ransomware; its tradecraft is one source of the procedures below", sources: [msft_2026_storm2570]}
+
+industries:
+  - industry: life_sciences
+    subsectors: [healthcare_delivery, diagnostics]
+    evidence: named_target
+    note: >
+      HC3 profiles Qilin as a continuing threat to healthcare, including the June 2024 attack on Synnovis, a UK
+      pathology provider. Reported healthcare shares of its victims range from about 5 to 13 percent depending on the
+      source and period. No source names pharmaceutical, biotech or medical device companies as explicit targets.
+    last_observed: 2026-10
+    sources: [hc3_2024_qilin, talos_2026_qilin_japan, acronis_2026_qilin]
+
+procedures:
+  - stage: Initial access (VPN credentials)
+    description: Valid VPN credentials, bought or leaked, used where the VPN does not require MFA; Talos saw logins about two weeks after the credentials leaked.
+    attack: [T1078, T1133]
+    coverage: remediation_only
+    gap_note: >
+      VPN log formats vary too much for one search here. Require phishing resistant MFA on every VPN and remote access
+      portal, and alert on VPN logins from hosting providers.
+    sources: [talos_2025_qilin, talos_2026_qilin_japan, sophos_2024_qilin_chrome]
+  - stage: Initial access (edge device exploitation)
+    description: Exploitation of FortiGate and Veeam vulnerabilities, partly automated, to get a foothold or backup server credentials.
+    attack: [T1190]
+    coverage: remediation_only
+    gap_note: Patch internet facing appliances and backup servers within days of a known exploited vulnerability, and keep management interfaces off the internet.
+    sources: [bleeping_2025_qilin_fortinet, groupib_2024_qilin_revisited]
+  - stage: Persistence (remote access tools)
+    description: AnyDesk, ScreenConnect, Splashtop, MeshAgent, NinjaRMM, Atera and cloudflared installed for hands on access.
+    attack: [T1219.002]
+    coverage: detected
+    entries: [remote_access_tool_not_on_allowlist]
+    sources: [talos_2025_qilin, trend_2025_agenda_linux_on_windows, msft_2026_storm2570]
+  - stage: Persistence (local admin accounts)
+    description: New local accounts added to Administrators and the built in Administrator password reset.
+    attack: [T1136.001]
+    coverage: gap
+    gap_note: Planned. Needs Windows Security events 4720 and 4732 with a baseline of who creates local accounts.
+    sources: [trend_2025_agenda_linux_on_windows, talos_2025_qilin]
+  - stage: Defense impairment (EDR killers)
+    description: Vulnerable or malicious drivers loaded as kernel services to stop EDR, including rwdrv.sys, hlpdrv.sys, eskle.sys, TPwSav.sys and dark.sys.
+    attack: [T1685, T1068, T1543.003]
+    coverage: detected
+    entries: [kernel_driver_service_created_by_command]
+    sources: [talos_2025_qilin, talos_2026_qilin_edr_killer, trend_2025_agenda_linux_on_windows, blackpoint_2025_qilin_byovd]
+  - stage: Defense impairment (log clearing)
+    description: Every Windows event log with records cleared through a PowerShell loop, and logs cleared on domain controllers.
+    attack: [T1685.005]
+    coverage: detected
+    entries: [windows_event_logs_cleared_by_command]
+    sources: [groupib_2024_qilin_revisited, talos_2025_qilin, sophos_2024_qilin_chrome]
+  - stage: Credential access and lateral movement (registry)
+    description: WDigest plaintext credential caching turned on before Mimikatz runs, Restricted Admin and RDP turned on before moving laterally.
+    attack: [T1112, T1003.001, T1021.001]
+    coverage: detected
+    entries: [credential_caching_or_rdp_enabled_by_registry_command]
+    sources: [talos_2025_qilin]
+  - stage: Credential access (browser and backup credentials)
+    description: Chrome saved passwords collected from every domain host through a Group Policy logon script, and Veeam stored credentials read from its database.
+    attack: [T1555.003, T1484.001]
+    coverage: gap
+    gap_note: Planned. Needs domain controller directory change events (5136, 5141) and SYSVOL file monitoring to catch new logon scripts.
+    sources: [sophos_2024_qilin_chrome, trend_2025_agenda_linux_on_windows]
+  - stage: Credential access (domain database)
+    description: The domain database copied with ntdsutil install from media into a temp folder.
+    attack: [T1003.003]
+    coverage: gap
+    gap_note: Planned. A process rule for ntdsutil ifm outside backup windows.
+    sources: [msft_2026_storm2570]
+  - stage: Lateral movement and execution (PsExec spread)
+    description: The encryptor spreads itself with an embedded PsExec and its own spread and password arguments, after drives are shared to Everyone and remote symlink evaluation is turned on.
+    attack: [T1021.002, T1570, T1569.002]
+    coverage: detected
+    entries: [remote_spread_with_psexec_or_share_preparation]
+    sources: [groupib_2024_qilin_revisited, talos_2025_qilin, msft_2026_storm2570]
+  - stage: Exfiltration
+    description: Data copied to Backblaze with Cyberduck and to S3 with s5cmd or Rclone before encryption.
+    attack: [T1567.002]
+    coverage: detected
+    entries: [cloud_storage_exfiltration_tool]
+    sources: [talos_2025_qilin, msft_2026_storm2570]
+  - stage: Impact (recovery inhibition)
+    description: Shadow copies deleted, the shadow copy service disabled, and safe mode boot set so security tools do not load; backups deleted by hand.
+    attack: [T1490, T1688]
+    coverage: detected
+    entries: [shadow_copy_deletion_or_safe_mode_boot]
+    sources: [groupib_2024_qilin_revisited, talos_2025_qilin, acronis_2026_qilin]
+  - stage: Impact (ESXi encryption)
+    description: A PowerCLI script turns on SSH on every ESXi host, uploads the Linux encryptor and runs it against virtual machine datastores.
+    attack: [T1675, T1486]
+    coverage: gap
+    gap_note: Planned. Needs vCenter events and ESXi shell and auth logs. Until then, keep ESXi SSH off, use lockdown mode and set execInstalledOnly.
+    sources: [talos_2025_qilin, acronis_2026_qilin]
+
+sources: [hc3_2024_qilin, talos_2025_qilin, talos_2026_qilin_japan, talos_2026_qilin_edr_killer, trend_2025_agenda_linux_on_windows, msft_2026_storm2570, sophos_2024_qilin_chrome, halcyon_2024_qilin_b, groupib_2024_qilin_revisited, blackpoint_2025_qilin_byovd, acronis_2026_qilin, mitre_s1242_qilin, bleeping_2025_qilin_fortinet]

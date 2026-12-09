@@ -23,8 +23,8 @@ detect:
   d3fend: [D3-PSA, D3-SWI, D3-DNRA]
   sigma: [browser_extension_sideloaded.yml]
   spl:
-    - {name: "DRL: Chromium browser loading unpacked extension", file: browser_load_extension_cmdline.spl, schedule: "*/30 * * * *", earliest: "-60m"}
-    - {name: "DRL: Contact with Helix extension host", file: helix_extension_host_contact.spl, schedule: "*/30 * * * *", earliest: "-60m"}
+    - {name: "DRL: Chromium browser loading unpacked extension", file: browser_load_extension_cmdline.spl, schedule: "*/30 * * * *", earliest: "-60m", tstats: browser_load_extension_cmdline_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process."}
+    - {name: "DRL: Contact with Helix extension host", file: helix_extension_host_contact.spl, schedule: "*/30 * * * *", earliest: "-60m", tstats: helix_extension_host_contact_tstats.spl, tstats_note: "Runs as is on DNS data in CIM Network_Resolution.DNS and proxy data in CIM Web. Widen earliest to hunt back over past contact."}
   tuning:
     - Exclude developer workstations and test automation (chromedriver, Playwright, Puppeteer) by host group, not by parent process name alone.
   false_positives:

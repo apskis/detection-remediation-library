@@ -1,0 +1,34 @@
+title: Windows Event Logs Cleared From the Command Line
+id: 8d047fe3-ee98-44c3-9bf2-3ad6fde2b9e5
+status: experimental
+description: >
+  A process cleared Windows event logs with wevtutil, Clear-EventLog or the event log session ClearLog method. Qilin
+  operators and the encryptor clear every log that holds records.
+references:
+  - https://www.group-ib.com/blog/qilin-revisited/
+  - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+  - https://www.halcyon.ai/blog/new-qilin-b-ransomware-variant-boasts-enhanced-encryption-and-defense-evasion
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_wevtutil:
+    Image|endswith: '\wevtutil.exe'
+    CommandLine|contains:
+      - ' cl '
+      - ' clear-log '
+  selection_powershell:
+    CommandLine|contains:
+      - 'Clear-EventLog'
+      - 'ClearLog('
+      - 'Remove-EventLog'
+  condition: 1 of selection_*
+falsepositives:
+  - Imaging or kiosk reset scripts
+level: high

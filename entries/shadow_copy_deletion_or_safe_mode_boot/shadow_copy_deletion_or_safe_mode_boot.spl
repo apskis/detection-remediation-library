@@ -1,0 +1,11 @@
+`drl_edr_process` process_name IN ("vssadmin.exe", "wmic.exe", "WMIC.exe", "bcdedit.exe")
+| eval action=case(
+    match(process, "(?i)vssadmin.*delete.*shadows"), "shadow copies deleted",
+    match(process, "(?i)shadowcopy.*delete"), "shadow copies deleted",
+    match(process, "(?i)vss.*ChangeStartMode.*Disabled"), "shadow copy service disabled",
+    match(process, "(?i)bcdedit.*/set.*safeboot"), "safe mode boot set")
+| where isnotnull(action)
+| stats count min(_time) as first_seen max(_time) as last_seen values(action) as actions values(process) as commands values(parent_process_name) as parents values(user) as users by dest
+| eventstats dc(dest) as hosts_in_window
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen dest hosts_in_window actions commands parents users count

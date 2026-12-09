@@ -22,7 +22,7 @@ detect:
   d3fend: [D3-RAPA]
   sigma: [keyvault_bulk_secret_reads.yml]
   spl:
-    - {name: "DRL: Key Vault bulk secret reads by one identity", file: keyvault_bulk_secret_reads.spl, schedule: "*/15 * * * *", earliest: "-30m"}
+    - {name: "DRL: Key Vault bulk secret reads by one identity", file: keyvault_bulk_secret_reads.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: keyvault_bulk_secret_reads_tstats.spl, tstats_note: "Needs Key Vault AuditEvent logs mapped into CIM Change with the operation in All_Changes.command, the vault in All_Changes.dest and the secret in All_Changes.object_id. Change is built for changes, and many mappings leave read operations such as SecretGet out of it. Check with | tstats count from datamodel=Change where All_Changes.command=SecretGet and use the index search if it returns nothing."}
   tuning:
     - Start at 20 distinct secrets or 3 vaults per identity in 15 minutes, then tune to your baseline.
     - Exclude deployment pipelines and secret sync tools by object ID, not by name.

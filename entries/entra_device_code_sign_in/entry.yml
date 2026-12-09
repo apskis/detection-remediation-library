@@ -19,7 +19,7 @@ detect:
   d3fend: [D3-UBA, D3-WSAA]
   sigma: [entra_device_code_sign_in.yml]
   spl:
-    - {name: "DRL: Entra device code sign in from unmanaged device", file: entra_device_code_sign_in.spl, schedule: "*/15 * * * *", earliest: "-30m"}
+    - {name: "DRL: Entra device code sign in from unmanaged device", file: entra_device_code_sign_in.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: entra_device_code_sign_in_tstats.spl, tstats_note: "Needs Entra sign in logs mapped into CIM Authentication with the authentication protocol in Authentication.authentication_method. The data model has no device compliance field, so sign ins from compliant devices also appear; add expected users to drl_device_code_allowlist.csv. Check with | tstats count from datamodel=Authentication by Authentication.authentication_method."}
   tuning:
     - Fill lookups/drl_device_code_allowlist.csv with the accounts that legitimately use device code flow.
     - Microsoft notes that later refreshes of a device code session may not show deviceCode; the Original transfer method field covers those.

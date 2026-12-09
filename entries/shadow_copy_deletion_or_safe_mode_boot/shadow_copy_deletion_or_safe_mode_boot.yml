@@ -1,0 +1,68 @@
+title: Shadow Copies Deleted or Shadow Copy Service Disabled
+id: 7c499c12-f84c-4705-96b0-19b7ead4227c
+status: experimental
+description: >
+  Shadow copies were deleted or the Volume Shadow Copy service was set to disabled from the command line. The Qilin
+  encryptor runs this sequence before encrypting.
+references:
+  - https://www.group-ib.com/blog/qilin-revisited/
+  - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_vssadmin:
+    Image|endswith: '\vssadmin.exe'
+    CommandLine|contains|all:
+      - 'delete'
+      - 'shadows'
+  selection_wmic_shadow:
+    Image|endswith: '\WMIC.exe'
+    CommandLine|contains|all:
+      - 'shadowcopy'
+      - 'delete'
+  selection_wmic_service:
+    Image|endswith: '\WMIC.exe'
+    CommandLine|contains|all:
+      - 'vss'
+      - 'ChangeStartMode'
+      - 'Disabled'
+  condition: 1 of selection_*
+falsepositives:
+  - Backup and storage management software
+level: high
+---
+title: Host Set to Boot Into Safe Mode With bcdedit
+id: ef3884f8-42db-4721-a360-d2d8678f0e58
+status: experimental
+description: >
+  bcdedit set a safeboot option. Qilin builds take a safe mode flag, and public profiles report bcdedit safeboot use,
+  so the next reboot starts the host without most security tools.
+references:
+  - https://www.acronis.com/en/tru/posts/inside-qilin-ransomware-esxi-attacks-affiliate-networks-and-double-extortion/
+  - https://www.group-ib.com/blog/qilin-revisited/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.defense-impairment
+  - attack.t1688
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\bcdedit.exe'
+    CommandLine|contains|all:
+      - '/set'
+      - 'safeboot'
+  condition: selection
+falsepositives:
+  - Administrators testing safe mode on one host
+level: high

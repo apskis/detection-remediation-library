@@ -1,0 +1,42 @@
+id: cloud_storage_exfiltration_tool
+title: Bulk transfer tool started that can upload to cloud storage
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  Before encrypting, Qilin affiliates copy data out with tools built for cloud storage: Cyberduck uploading to
+  Backblaze in multipart chunks (Talos), and s5cmd to S3 with a credentials file and Rclone (Microsoft). Trend saw
+  WinSCP used to move the Linux encryptor.
+discriminator: >
+  Rclone, s5cmd or Cyberduck command line tools running on servers or workstations where nobody uses them, or any of
+  them with copy or sync arguments to an external remote.
+attack: [T1567.002]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["rclone copy|sync", "s5cmd cp", "duck --upload (Cyberduck CLI)", "WinSCP /command put"]
+detect:
+  d3fend: [D3-PSA, D3-EAL]
+  sigma: [cloud_storage_exfiltration_tool.yml]
+  spl:
+    - {name: "DRL: Cloud storage transfer tool started", file: cloud_storage_exfiltration_tool.spl, schedule: "*/30 * * * *", earliest: "-60m", tstats: cloud_storage_exfiltration_tool_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process. Pair it with proxy or firewall volume to the storage provider for confirmation."}
+  tuning:
+    - "Exclude the hosts where data engineering or backup teams run these tools on purpose, by host group."
+  false_positives:
+    - "Data engineering and backup jobs that use Rclone or s5cmd."
+    - "Developers using Cyberduck or WinSCP for file transfers."
+  triage:
+    - "Find the destination (remote name, bucket, endpoint) in the command line or the tool's config file, and the volume sent from proxy or firewall logs."
+    - "Check whether the same host ran archive tools (WinRAR, 7-Zip) on file shares shortly before."
+remediate:
+  contain:
+    - {action: "Block the destination at the proxy and firewall, isolate the host, and start a data exposure assessment with legal and privacy", owner: Incident response, d3fend: [D3-OTF, D3-NI]}
+  harden:
+    - {action: "Allow these tools only on named hosts with application control", owner: Endpoint engineering, d3fend: [D3-EAL]}
+    - {action: "Restrict outbound access from servers to approved destinations", owner: Network engineering, d3fend: [D3-OTF]}
+actors: [qilin]
+industries: [life_sciences]
+sources: [talos_2025_qilin, msft_2026_storm2570, trend_2025_agenda_linux_on_windows]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

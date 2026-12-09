@@ -129,6 +129,98 @@ wiz_2026_artex_in_the_wild:
   kind: threat_report
   admiralty: B2
 
+# Qilin (Agenda) ransomware as a service.
+talos_2025_qilin:
+  title: "Uncovering Qilin attack methods exposed through multiple cases"
+  publisher: Cisco Talos
+  date: 2025-10-26
+  url: https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
+  kind: threat_report
+  admiralty: A2
+talos_2026_qilin_japan:
+  title: "An overview of ransomware threats in Japan in 2025 and early detection insights from Qilin cases"
+  publisher: Cisco Talos
+  date: 2026-04-02
+  url: https://blog.talosintelligence.com/an-overview-of-ransomware-threats-in-japan-in-2025-and-early-detection-insights-from-qilin-cases/
+  kind: threat_report
+  admiralty: A2
+talos_2026_qilin_edr_killer:
+  title: "Qilin EDR killer infection chain"
+  publisher: Cisco Talos
+  date: 2026-04-02
+  url: https://blog.talosintelligence.com/qilin-edr-killer/
+  kind: threat_report
+  admiralty: A2
+trend_2025_agenda_linux_on_windows:
+  title: "Agenda Ransomware Deploys Linux Variant on Windows Systems Through Remote Management Tools and BYOVD Techniques"
+  publisher: Trend Micro
+  date: 2025-10-23
+  url: https://www.trendmicro.com/en/research/25/j/agenda-ransomware-deploys-linux-variant-on-windows-systems.html
+  kind: threat_report
+  admiralty: B2
+msft_2026_storm2570:
+  title: "Beyond the ransomware: Tracking Storm-2570's consistent tradecraft across deployments"
+  publisher: Microsoft Threat Intelligence
+  date: 2026-09-24
+  url: https://www.microsoft.com/en-us/security/blog/2026/09/24/beyond-ransomware-tracking-storm-2570-consistent-tradecraft-across-deployments/
+  kind: threat_report
+  admiralty: A2
+sophos_2024_qilin_chrome:
+  title: "Qilin ransomware caught stealing credentials stored in Google Chrome"
+  publisher: Sophos X-Ops
+  date: 2024-08-22
+  url: https://www.sophos.com/en-us/blog/qilin-ransomware-caught-stealing-credentials-stored-in-google-chrome
+  kind: threat_report
+  admiralty: B2
+halcyon_2024_qilin_b:
+  title: "New Qilin.B Ransomware Variant Boasts Enhanced Encryption and Defense Evasion"
+  publisher: Halcyon
+  date: 2024-10-24
+  url: https://www.halcyon.ai/blog/new-qilin-b-ransomware-variant-boasts-enhanced-encryption-and-defense-evasion
+  kind: threat_report
+  admiralty: B2
+groupib_2024_qilin_revisited:
+  title: "Qilin Revisited: Diving into the techniques and procedures of the recent Qilin ransomware attacks"
+  publisher: Group-IB
+  date: 2024-07-17
+  url: https://www.group-ib.com/blog/qilin-revisited/
+  kind: threat_report
+  admiralty: B2
+blackpoint_2025_qilin_byovd:
+  title: "Qilin Ransomware and the Hidden Dangers of BYOVD"
+  publisher: Blackpoint Cyber
+  date: 2025-01-31
+  url: https://blackpointcyber.com/blog/qilin-ransomware-and-the-hidden-dangers-of-byovd/
+  kind: threat_report
+  admiralty: B2
+acronis_2026_qilin:
+  title: "Inside Qilin ransomware: ESXi attacks, affiliate networks and double extortion"
+  publisher: Acronis Threat Research Unit
+  date: 2026-10-28
+  url: https://www.acronis.com/en/tru/posts/inside-qilin-ransomware-esxi-attacks-affiliate-networks-and-double-extortion/
+  kind: threat_report
+  admiralty: B2
+hc3_2024_qilin:
+  title: "HC3 Threat Profile: Qilin, aka Agenda Ransomware"
+  publisher: US HHS Health Sector Cybersecurity Coordination Center (HC3)
+  date: 2024-06-18
+  url: https://www.hhs.gov/sites/default/files/qilin-threat-profile-tlpclear.pdf
+  kind: government_advisory
+  admiralty: A2
+mitre_s1242_qilin:
+  title: "Qilin, Software S1242"
+  publisher: MITRE ATT&CK
+  date: 2026-04-23
+  url: https://attack.mitre.org/software/S1242/
+  kind: public_record
+bleeping_2025_qilin_fortinet:
+  title: "Critical Fortinet flaws now exploited in Qilin ransomware attacks"
+  publisher: BleepingComputer
+  date: 2025-06-06
+  url: https://www.bleepingcomputer.com/news/security/critical-fortinet-flaws-now-exploited-in-qilin-ransomware-attacks/
+  kind: threat_report
+  admiralty: C2
+
 # Vendor documentation used to confirm log fields and event names.
 ms_entra_audit_activities:
   title: "Microsoft Entra audit log categories and activities"

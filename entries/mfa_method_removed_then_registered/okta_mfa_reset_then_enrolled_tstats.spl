@@ -1,0 +1,12 @@
+| tstats summariesonly=true count values(All_Changes.src) as src_ip from datamodel=Change.All_Changes
+    where All_Changes.command="user.mfa.factor.deactivate" OR All_Changes.command="user.mfa.factor.reset_all" OR All_Changes.command="user.mfa.factor.activate"
+    by _time span=1s All_Changes.user All_Changes.src_user All_Changes.command
+| rename All_Changes.* as *
+| eval stage=if(command="user.mfa.factor.activate", "enroll", "remove")
+| eval removed_by=if(stage="remove", src_user, null())
+| sort 0 _time
+| streamstats time_window=60m count(eval(stage="remove")) as removals values(removed_by) as removed_by values(command) as event_types by user
+| where stage="enroll" AND removals>0
+| eval other_removers=mvcount(mvmap(removed_by, if(removed_by!=user, removed_by, null())))
+| eval reset_by_other=if(other_removers>0, "yes", "no")
+| table _time user src_ip removals removed_by reset_by_other event_types

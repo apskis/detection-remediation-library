@@ -1,0 +1,10 @@
+| tstats summariesonly=true count min(_time) as first_seen max(_time) as last_seen from datamodel=Endpoint.Processes
+    where (Processes.process_name="rclone.exe" OR Processes.process_name="s5cmd.exe" OR Processes.process_name="duck.exe" OR Processes.process_name="WinSCP.exe" OR Processes.process_name="WinSCP.com")
+    (Processes.process="* copy *" OR Processes.process="* sync *" OR Processes.process="* cp *" OR Processes.process="* --upload*" OR Processes.process="* put *" OR Processes.process="*/command*")
+    by Processes.dest Processes.user Processes.parent_process_name Processes.process_name Processes.process
+| rename Processes.* as *
+| eval tool=lower(process_name)
+| rex field=process "(?i)(?<destination>(s3|b2|https?|sftp|scp)://\S+|[\w\-]+:[\w\-/\.]+\s*$)"
+| stats sum(count) as count min(first_seen) as first_seen max(last_seen) as last_seen values(destination) as destinations values(process) as commands values(parent_process_name) as parents values(user) as users by dest tool
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen dest tool destinations users parents commands count
