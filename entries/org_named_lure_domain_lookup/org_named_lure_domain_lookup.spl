@@ -1,0 +1,10 @@
+`drl_dns` [| inputlookup drl_org_names.csv | eval query="*".lower(name)."*" | fields query]
+| eval domain=lower(query)
+| append
+    [ search `drl_proxy` [| inputlookup drl_org_names.csv | eval url_domain="*".lower(name)."*" | fields url_domain]
+    | eval domain=lower(coalesce(url_domain, dest)) ]
+| search NOT [| inputlookup drl_org_domains.csv | eval domain=lower(domain) | eval domain=mvappend(domain, "*.".domain) | mvexpand domain | fields domain]
+| where match(domain, "(?i)(sso|mfa|2fa|okta|auth|signin|login|passkey|token|oskey|secure|enroll|activate|setup|enable|install|manage|connect|assign|support|helpdesk|portal|internal|options|myaccount|myapps|claims|report)") OR match(domain, "\.(claims|report)$") OR match(domain, "^connect-pages-[^.]+\.pages\.dev$")
+| stats count min(_time) as first_seen max(_time) as last_seen values(src) as src values(user) as user by domain
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen domain src user count

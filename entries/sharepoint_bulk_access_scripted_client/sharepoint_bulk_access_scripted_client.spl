@@ -1,5 +1,5 @@
 `drl_o365` Workload IN ("SharePoint", "OneDrive") Operation IN ("FileAccessed", "FileDownloaded", "FileSyncDownloadedFull")
-| eval scripted=if(match(UserAgent, "(?i)python-requests|WindowsPowerShell|curl/|Go-http-client"), 1, 0)
+| eval scripted=if(match(UserAgent, "(?i)python-requests|python-httpx|WindowsPowerShell|curl/|Go-http-client|kiota-dotnet|Microsoft\.Graph\.Client"), 1, 0)
 | bin _time span=15m
 | stats dc(ObjectId) as distinct_files count as events values(Operation) as operations values(ClientIP) as client_ips values(UserAgent) as user_agents max(scripted) as scripted by _time UserId
 | where (scripted=1 AND distinct_files>=50) OR distinct_files>=500

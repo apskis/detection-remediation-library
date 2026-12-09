@@ -20,9 +20,12 @@ detection:
       - FileSyncDownloadedFull
     UserAgent|contains:
       - python-requests
+      - python-httpx
       - WindowsPowerShell
       - 'curl/'
       - Go-http-client
+      - kiota-dotnet
+      - Microsoft.Graph.Client
   condition: selection
 level: low
 ---
@@ -35,6 +38,7 @@ description: >
 references:
   - https://cloud.google.com/blog/topics/threat-intelligence/blackfile-vishing-extortion-operation
   - https://reliaquest.com/blog/threat-spotlight-helix-new-name-in-data-extortion-ecosystem
+  - https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/
   - https://www.aparker.me/investigations/helix
 author: April Parker
 license: DRL-1.1
@@ -56,4 +60,5 @@ correlation:
     gte: 50
 falsepositives:
   - Migration and backup tooling written in Python or PowerShell
+  - Line of business apps built on the Microsoft Graph SDK (kiota-dotnet, Microsoft.Graph.Client) that act as a signed in user
 level: high

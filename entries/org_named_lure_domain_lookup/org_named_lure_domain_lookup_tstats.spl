@@ -1,0 +1,15 @@
+| tstats summariesonly=true count min(_time) as first_seen max(_time) as last_seen values(DNS.src) as src from datamodel=Network_Resolution.DNS
+    where [| inputlookup drl_org_names.csv | eval query="*".lower(name)."*" | rename query as DNS.query | fields DNS.query]
+    by DNS.query
+| rename DNS.query as domain
+| append
+    [| tstats summariesonly=true count min(_time) as first_seen max(_time) as last_seen values(Web.src) as src values(Web.user) as user from datamodel=Web.Web
+        where [| inputlookup drl_org_names.csv | eval url_domain="*".lower(name)."*" | rename url_domain as Web.url_domain | fields Web.url_domain]
+        by Web.url_domain
+    | rename Web.url_domain as domain]
+| eval domain=lower(domain)
+| search NOT [| inputlookup drl_org_domains.csv | eval domain=lower(domain) | eval domain=mvappend(domain, "*.".domain) | mvexpand domain | fields domain]
+| where match(domain, "(?i)(sso|mfa|2fa|okta|auth|signin|login|passkey|token|oskey|secure|enroll|activate|setup|enable|install|manage|connect|assign|support|helpdesk|portal|internal|options|myaccount|myapps|claims|report)") OR match(domain, "\.(claims|report)$") OR match(domain, "^connect-pages-[^.]+\.pages\.dev$")
+| stats sum(count) as count min(first_seen) as first_seen max(last_seen) as last_seen values(src) as src values(user) as user by domain
+| convert ctime(first_seen) ctime(last_seen)
+| table first_seen last_seen domain src user count

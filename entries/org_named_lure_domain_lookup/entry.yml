@@ -1,0 +1,53 @@
+id: org_named_lure_domain_lookup
+title: DNS or web lookup of a sign in or MFA themed domain built around your organization's name
+status: experimental
+created: 2026-12-09
+updated: 2026-12-09
+behavior: >
+  The caller sends the employee to a relay phishing page on a subdomain or domain made for that one organization,
+  such as {company}.mfaregister[.]com, {company}-okta.com, claims-{company}.com or {company}.report. Some campaigns
+  first send the victim through a Cloudflare Pages link named connect-pages-{company}.pages[.]dev. The page passes
+  the password and MFA approval to the real identity provider while the caller talks.
+discriminator: >
+  A host resolves or browses a name that contains one of your organization's brand tokens and a sign in, MFA,
+  passkey, help desk or claims keyword, and is not one of your own domains or known SaaS tenants. Unit 42 lists the
+  keyword, structure and top level domain patterns; the published apex domains are matched as well.
+attack: [T1557, T1566.004]
+log_sources:
+  - platform: DNS resolver, EDR or secure DNS service
+    log: DNS query logs (CIM Network Resolution)
+    events: [DNS query]
+  - platform: Web proxy or secure web gateway
+    log: HTTP request logs (CIM Web)
+    events: [Any request]
+    note: Personal phones are also targeted and will not appear in corporate DNS or proxy logs unless they use a managed resolver.
+detect:
+  d3fend: [D3-DNRA, D3-DNSTA, D3-UA]
+  sigma: [org_named_lure_domain_lookup.yml]
+  spl:
+    - {name: "DRL: Lure domain built around organization name", file: org_named_lure_domain_lookup.spl, schedule: "*/15 * * * *", earliest: "-20m", tstats: org_named_lure_domain_lookup_tstats.spl, tstats_note: "Runs as is on DNS data in CIM Network_Resolution with the name in DNS.query, and proxy data in CIM Web with the host in Web.url_domain (CIM 4.17 or later; use Web.dest if url_domain is empty). Fill drl_org_names.csv and drl_org_domains.csv first."}
+  tuning:
+    - Fill drl_org_names.csv with brand tokens of four or more letters (company name, common short forms, product brands). Short tokens match far too much.
+    - Fill drl_org_domains.csv with every domain you own and every SaaS tenant host that carries your name, such as your Okta, ServiceNow, Zendesk or Workday tenants. Each row also covers its subdomains.
+    - Feed confirmed hits into the proxy and DNS block lists; the actors rotate apex domains but keep the naming pattern.
+  false_positives:
+    - SaaS tenants named after the organization that are missing from drl_org_domains.csv.
+    - Brand protection or takedown vendors browsing lookalike domains.
+  triage:
+    - Find who was on the source host and check their identity provider logs for a sign in from a new address and a new MFA method within the hour (see mfa_registered_after_sign_in_from_new_ip).
+    - Check the domain's registration date, registrar and name servers; Unit 42 reports recent registrations through a few registrars with Cloudflare name servers.
+    - Ask the user whether they were on a call with someone claiming to be IT support.
+remediate:
+  contain:
+    - {action: "Block the domain and its apex at DNS and the proxy", owner: SOC, d3fend: [D3-DNSDL, D3-OTF]}
+    - {action: "If a sign in followed, reset the password, remove MFA methods added since, and revoke sessions and refresh tokens", owner: Incident response, d3fend: [D3-CE, D3-CR, D3-ST]}
+  harden:
+    - {action: "Enforce phishing resistant MFA such as FIDO2 security keys or passkeys so a relayed sign in fails", owner: Identity engineering, d3fend: [D3-MFA], sources: [unit42_2026_dialing_for_data]}
+    - {action: "Watch new domain registrations and certificate logs for your brand tokens combined with sign in keywords", owner: Threat intelligence, d3fend: [D3-DNRA], sources: [unit42_2026_dialing_for_data]}
+    - {action: "Tell staff that IT never asks them to sign in on a page reached from a phone call, and give them a number to check with", owner: Security awareness, sources: [hhs_hc3_2024_help_desk]}
+actors: [vortex]
+industries: [life_sciences]
+sources: [unit42_2026_dialing_for_data, push_2026_phishing_panel]
+validation:
+  state: syntax_checked
+  notes: Sigma parsed and converted to SPL with pySigma; the SPL is built from the published naming patterns and has not been run against DNS or proxy data.

@@ -1,0 +1,16 @@
+| tstats summariesonly=true min(_time) as ip_first_seen from datamodel=Authentication.Authentication
+    where earliest=-14d Authentication.action="success"
+    by Authentication.user Authentication.src
+| rename Authentication.user as user, Authentication.src as src_ip
+| eval user=lower(user)
+| where ip_first_seen>=relative_time(now(), "-90m")
+| join type=inner max=0 user
+    [| tstats summariesonly=true min(_time) as registered_at from datamodel=Change.All_Changes
+        where earliest=-60m All_Changes.command="User registered security info" All_Changes.status="success"
+        by All_Changes.user
+    | rename All_Changes.user as user
+    | eval user=lower(user)]
+| where registered_at>=ip_first_seen AND registered_at-ip_first_seen<=1800
+| eval minutes_after_sign_in=round((registered_at-ip_first_seen)/60, 1)
+| convert ctime(ip_first_seen) ctime(registered_at)
+| table registered_at user src_ip ip_first_seen minutes_after_sign_in

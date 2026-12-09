@@ -1,0 +1,65 @@
+title: Entra ID Successful Sign In (for registration correlation)
+id: 7f0e4460-6424-4178-9061-9839ae3666b0
+name: drl_entra_signin_success_for_registration
+status: experimental
+description: Base rule for the correlation below.
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection:
+    ResultType: 0
+  condition: selection
+level: informational
+---
+title: Entra ID Security Info Registered (for sign in correlation)
+id: 124f2463-6705-44b5-bd69-c7ada1b0e500
+name: drl_entra_security_info_registered_after_signin
+status: experimental
+description: Base rule for the correlation below.
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+logsource:
+  product: azure
+  service: auditlogs
+detection:
+  selection:
+    ActivityDisplayName: User registered security info
+  condition: selection
+level: informational
+---
+title: Entra ID Security Info Registered Within 30 Minutes of a Sign In
+id: 48eb45d3-fa2b-4013-8ee8-0002a7d01906
+status: experimental
+description: >
+  A user signed in and a new authentication method was registered for the same user within 30 minutes. Sigma cannot
+  express whether the sign in address is new to the user; the SPL searches add that check, so treat this rule as a
+  hunting starting point.
+references:
+  - https://unit42.paloaltonetworks.com/com-affiliate-vishing-attacks/
+  - https://learn.microsoft.com/entra/identity/monitoring-health/reference-audit-activities
+author: April Parker
+license: DRL-1.1
+date: 2026-12-09
+tags:
+  - attack.persistence
+  - attack.t1098.005
+correlation:
+  type: temporal_ordered
+  rules:
+    - drl_entra_signin_success_for_registration
+    - drl_entra_security_info_registered_after_signin
+  aliases:
+    user:
+      drl_entra_signin_success_for_registration: UserPrincipalName
+      drl_entra_security_info_registered_after_signin: TargetResources.userPrincipalName
+  group-by:
+    - user
+  timespan: 30m
+falsepositives:
+  - Onboarding and phone replacements
+level: medium

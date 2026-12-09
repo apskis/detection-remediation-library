@@ -1,0 +1,13 @@
+`drl_entra_signin` properties.status.errorCode=0
+| rename properties.userPrincipalName as user, properties.ipAddress as src_ip
+| eval user=lower(user)
+| stats min(_time) as ip_first_seen by user src_ip
+| where ip_first_seen>=relative_time(now(), "-90m")
+| join type=inner max=0 user
+    [ search `drl_entra_audit` earliest=-60m properties.activityDisplayName="User registered security info" properties.result="success"
+      | eval user=lower(mvindex('properties.targetResources{}.userPrincipalName', 0))
+      | stats min(_time) as registered_at values(properties.resultReason) as method by user ]
+| where registered_at>=ip_first_seen AND registered_at-ip_first_seen<=1800
+| eval minutes_after_sign_in=round((registered_at-ip_first_seen)/60, 1)
+| convert ctime(ip_first_seen) ctime(registered_at)
+| table registered_at user src_ip ip_first_seen minutes_after_sign_in method
