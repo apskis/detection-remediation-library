@@ -1,0 +1,10 @@
+# Families of activity used to group actors in the connections views. An actor can sit in more than one.
+- id: ransomware
+  name: Ransomware as a service
+  summary: Financially motivated crews that steal data, encrypt systems and extort through a leak site.
+- id: com_vishing
+  name: Com vishing and SaaS extortion
+  summary: Com affiliated crews that phone help desks or employees, take over identities and extort over stolen SaaS data.
+- id: state_intrusion
+  name: State backed intrusion
+  summary: Government aligned actors after data for intelligence, often through cloud identities and trusted suppliers.

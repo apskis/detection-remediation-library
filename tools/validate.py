@@ -171,6 +171,10 @@ def main():
                 if "`drl_" in text:
                     err(f"{label}/{s['tstats']}: tstats variant reads data models, not drl_ index macros")
 
+    for c in lib["clusters"].values():
+        if set(c) != {"id", "name", "summary"}:
+            err(f"clusters.yml: '{c.get('id')}' needs exactly id, name and summary")
+    seen_pairs = set()
     for aid, a in lib["actors"].items():
         label = f"actors/{a['_file'].name}"
         check_schema(norm_dates(a), "actor", label)
@@ -179,6 +183,18 @@ def main():
         check_sources(a.get("sources"), label)
         for al in a.get("aliases", []):
             check_sources(al.get("sources"), f"{label}: alias {al['name']}")
+        for c in a.get("clusters", []):
+            if c not in lib["clusters"]:
+                err(f"{label}: unknown cluster '{c}'")
+        for r in a.get("related", []):
+            check_sources(r.get("sources"), f"{label}: related {r['actor']}")
+            if r["actor"] not in lib["actors"] or r["actor"] == aid:
+                err(f"{label}: related actor '{r['actor']}' must be another actor in the library")
+                continue
+            pair = frozenset((aid, r["actor"]))
+            if pair in seen_pairs:
+                err(f"{label}: relationship with '{r['actor']}' is recorded twice; keep it on one actor")
+            seen_pairs.add(pair)
         for ind in a.get("industries", []):
             check_sources(ind.get("sources"), f"{label}: industry")
             if ind["industry"] not in industries:
