@@ -2,7 +2,7 @@ id: remote_access_tool_not_on_allowlist
 title: Remote access tool running that is not on the approved list
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   Qilin affiliates install remote monitoring and management tools for persistence and hands on access: AnyDesk
   (including through Atera), ScreenConnect, Splashtop, Chrome Remote Desktop, MeshAgent, NinjaRMM and a cloudflared
@@ -35,9 +35,9 @@ remediate:
   harden:
     - {action: "Allow only approved remote access tools with application control, and block the rest by signer", owner: Endpoint engineering, d3fend: [D3-EAL]}
     - {action: "Block the cloud relay domains of unapproved remote access tools at the proxy", owner: Network engineering, d3fend: [D3-OTF]}
-actors: [qilin]
+actors: [qilin, gentlemen]
 industries: [life_sciences]
-sources: [talos_2025_qilin, trend_2025_agenda_linux_on_windows, msft_2026_storm2570]
+sources: [talos_2025_qilin, trend_2025_agenda_linux_on_windows, msft_2026_storm2570, checkpoint_2026_gentlemen_dfir, sophos_2026_ungentlemanly]
 validation:
   state: syntax_checked
   notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

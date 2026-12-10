@@ -282,3 +282,73 @@ ms_keyvault_logging:
   date: 2026-12-09
   url: https://learn.microsoft.com/azure/key-vault/general/logging
   kind: vendor_documentation
+trend_2025_gentlemen:
+  title: "Unmasking The Gentlemen Ransomware: Tactics, Techniques, and Procedures Revealed"
+  publisher: Trend Micro Research
+  date: 2025-09-09
+  url: https://www.trendmicro.com/en_us/research/25/i/unmasking-the-gentlemen-ransomware.html
+  kind: threat_report
+  admiralty: B2
+groupib_2026_hastalamuerte:
+  title: "Hasta la vista, Hastalamuerte: An Overview of The Gentlemen's TTPs"
+  publisher: Group-IB
+  date: 2026-03-19
+  url: https://www.group-ib.com/blog/hastalamuerte-gentlemen-raas-ttps/
+  kind: threat_report
+  admiralty: B3
+checkpoint_2026_gentlemen_dfir:
+  title: "DFIR Report: The Gentlemen & SystemBC: A Sneak Peek Behind the Proxy"
+  publisher: Check Point Research
+  date: 2026-04-20
+  url: https://research.checkpoint.com/2026/dfir-report-the-gentlemen/
+  kind: threat_report
+  admiralty: B2
+msft_2026_gentlemen:
+  title: "The Gentlemen ransomware: Dissecting a self-propagating Go encryptor"
+  publisher: Microsoft Threat Intelligence
+  date: 2026-05-28
+  url: https://www.microsoft.com/en-us/security/blog/2026/05/28/the-gentlemen-ransomware-dissecting-a-self-propagating-go-encryptor/
+  kind: threat_report
+  admiralty: A2
+eset_2026_gentlemen_edr_killers:
+  title: "Killing me gently: Inside Gentlemen's EDR killer framework"
+  publisher: ESET Research
+  date: 2026-06-18
+  url: https://www.welivesecurity.com/en/eset-research/killing-me-gently-inside-gentlemens-edr-killer-framework/
+  kind: threat_report
+  admiralty: B2
+securelist_2026_gentlemen:
+  title: "The Gentlemen are knocking: custom backdoors and evolving tactics"
+  publisher: Kaspersky (Securelist)
+  date: 2026-06-29
+  url: https://securelist.com/the-gentlemen-raas/120447/
+  kind: threat_report
+  admiralty: B2
+unit42_2026_gentlemen:
+  title: "No Manners Here: The Ruthless Rise of The Gentlemen Ransomware"
+  publisher: Unit 42
+  date: 2026-07-10
+  url: https://unit42.paloaltonetworks.com/the-gentlemen-ransomware/
+  kind: threat_report
+  admiralty: B2
+sophos_2026_ungentlemanly:
+  title: "Ungentlemanly behavior: Insights into a ransomware operation"
+  publisher: Sophos Counter Threat Unit
+  date: "2026"
+  url: https://www.sophos.com/en-us/blog/ungentlemanly-behavior-insights-into-a-ransomware-operation
+  kind: threat_report
+  admiralty: B2
+sophos_gold_sherwood:
+  title: "GOLD SHERWOOD threat profile"
+  publisher: Sophos Counter Threat Unit
+  date: "2026"
+  url: https://www.sophos.com/en-us/threat-profiles/gold-sherwood
+  kind: threat_report
+  admiralty: B2
+acronis_2026_gentlemen:
+  title: "The Gentlemen: A closer look at a not-so-gentle ransomware-as-a-service operation"
+  publisher: Acronis Threat Research Unit
+  date: 2026-10-21
+  url: https://www.acronis.com/en/tru/posts/the-gentlemen-a-closer-look-at-a-not-so-gentle-ransomware-as-a-service-operation/
+  kind: threat_report
+  admiralty: B2

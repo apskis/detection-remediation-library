@@ -1,0 +1,48 @@
+id: defender_or_firewall_disabled_by_command
+title: Microsoft Defender or the Windows firewall turned off or bypassed from the command line
+status: experimental
+created: 2026-12-10
+updated: 2026-12-10
+behavior: >
+  Before it encrypts, The Gentlemen locker turns off Defender real time monitoring, adds an exclusion for itself and
+  for the whole C:\ drive, turns off the Windows firewall for every profile and disables the firewall service. Its
+  spread mode pushes the same commands to every target, and affiliates run longer Set-MpPreference chains through
+  NetExec or write Defender policy keys with reg add.
+discriminator: >
+  A process command line that sets a Defender preference to off, adds a Defender exclusion, writes a Defender policy
+  value that disables protection, turns a firewall profile off, or disables the firewall service. Managed endpoints
+  get these settings through Intune or Group Policy, not through a command typed on the host.
+attack: [T1685, T1686.003]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["Set-MpPreference -DisableRealtimeMonitoring $true", "Add-MpPreference -ExclusionPath C:\\", "reg add ...\\Windows Defender /v DisableAntiSpyware", "netsh advfirewall set allprofiles state off", "Set-NetFirewallProfile -Enabled False", "sc config mpssvc start=disabled"]
+detect:
+  d3fend: [D3-PSA, D3-SEA]
+  sigma: [defender_or_firewall_disabled_by_command.yml]
+  spl:
+    - {name: "DRL: Defender or firewall disabled by command", file: defender_or_firewall_disabled_by_command.spl, schedule: "*/10 * * * *", earliest: "-20m", tstats: defender_or_firewall_disabled_by_command_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process. Commands run inside a script file or a remote PowerShell session do not show on the command line; add Defender event 5001 and 5007 from your Windows event logs for those."}
+  tuning:
+    - Treat the same command on many hosts within minutes as an outbreak, not an admin task; hosts_in_window counts them.
+    - Exclusions for a specific product folder added by its installer are normal on some servers. Allowlist by parent process and path, never by the whole Add-MpPreference string.
+    - Raise severity for an exclusion of a whole drive, C:\Temp, a share or a single executable in a user or temp folder.
+  false_positives:
+    - Software installers that add their own folder as a Defender exclusion.
+    - Build or lab machines where an engineer turns protection off while testing.
+  triage:
+    - Check the parent process; a random named executable, PsExec service, WMI provider host or a NetExec style cmd.exe /Q /c is a ransomware precursor.
+    - Look on the same host for task, service or share creation in the next few minutes (see the Gentlemen locker and spread entries).
+    - Confirm Defender and firewall state now with Get-MpComputerStatus and Get-NetFirewallProfile.
+remediate:
+  contain:
+    - {action: "Isolate the host, turn Defender and the firewall back on, and remove exclusions that are not on the approved list", owner: Incident response, d3fend: [D3-NI, D3-RC]}
+  harden:
+    - {action: "Turn on Defender tamper protection so local commands cannot change protection settings", owner: Endpoint engineering, d3fend: [D3-ACH], sources: [msft_2026_gentlemen]}
+    - {action: "Manage Defender exclusions centrally and turn off local exclusion merge so command line exclusions are ignored", owner: Endpoint engineering, d3fend: [D3-ACH]}
+    - {action: "Alert on Defender configuration change events (5001, 5007) from every endpoint", owner: Security engineering, sources: [sophos_2026_ungentlemanly]}
+actors: [gentlemen]
+industries: [life_sciences]
+sources: [checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen, trend_2025_gentlemen, groupib_2026_hastalamuerte, sophos_2026_ungentlemanly, securelist_2026_gentlemen]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

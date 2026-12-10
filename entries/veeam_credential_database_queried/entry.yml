@@ -1,0 +1,46 @@
+id: veeam_credential_database_queried
+title: Veeam configuration database opened or changed from the command line
+status: experimental
+created: 2026-12-10
+updated: 2026-12-10
+behavior: >
+  Affiliates connect to the local Veeam SQL instance with sqlcmd and Windows authentication, read the stored
+  credentials table, and decrypt the passwords with Veeam's own library. With those accounts they reach backup
+  repositories, hypervisors and domain admin. Group-IB also saw a rogue domain account added as a VeeamBackup database
+  owner.
+discriminator: >
+  sqlcmd or PowerShell connecting to a VEEAM SQL instance, naming the VeeamBackup database, or loading
+  Veeam.Backup.Common.dll outside Veeam's own processes. Veeam services talk to their database directly; a person at
+  a command line almost never does.
+attack: [T1555, T1098]
+log_sources:
+  - platform: Veeam Backup and Replication servers (EDR or Sysmon)
+    log: Process creation
+    events: ["sqlcmd -S \"(local)\\VEEAM\" -E", "sqlcmd ... -Q \"USE VeeamBackup; ...\"", "Add-Type ... Veeam.Backup.Common.dll"]
+    note: Queries typed into an interactive sqlcmd session do not show on the command line; the connection itself does. SQL Server audit on the Veeam instance shows the SELECT.
+detect:
+  d3fend: [D3-PSA]
+  sigma: [veeam_credential_database_queried.yml]
+  spl:
+    - {name: "DRL: Veeam configuration database opened from the command line", file: veeam_credential_database_queried.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: veeam_credential_database_queried_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process. Veeam installs that use PostgreSQL instead of SQL Server need a psql variant of the same search."}
+  tuning:
+    - Exclude your Veeam support engineers' documented maintenance by user and time window, not by command.
+    - Any match on a Veeam server during an intrusion means every credential stored in Veeam should be treated as stolen.
+  false_positives:
+    - Veeam support cases where an engineer runs database queries by hand.
+  triage:
+    - List the credentials stored in Veeam and check each account's recent sign ins from unusual hosts.
+    - Check the VeeamBackup database for new logins or role members.
+remediate:
+  contain:
+    - {action: "Rotate every credential stored in Veeam and remove any login or role member added to the VeeamBackup database", owner: Backup operations, d3fend: [D3-CRO]}
+    - {action: "Isolate the Veeam server and confirm the backup repositories are intact and immutable copies exist", owner: Incident response, d3fend: [D3-NI]}
+  harden:
+    - {action: "Keep the Veeam server out of the production domain or in a separate management tier, and use accounts stored in Veeam only for backup", owner: Backup operations, d3fend: [D3-UAP], sources: [groupib_2026_hastalamuerte]}
+    - {action: "Keep immutable or offline backup copies that Veeam credentials alone cannot delete", owner: Backup operations, sources: [sophos_2026_ungentlemanly, unit42_2026_gentlemen]}
+actors: [gentlemen]
+industries: [life_sciences]
+sources: [groupib_2026_hastalamuerte]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data. Built from commands Group-IB recovered from affiliate chats and intrusions.

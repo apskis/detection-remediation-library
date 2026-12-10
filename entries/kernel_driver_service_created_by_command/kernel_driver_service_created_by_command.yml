@@ -27,16 +27,18 @@ falsepositives:
   - Hardware vendor tools and older installers
 level: high
 ---
-title: Command Line Names a Driver Used by Qilin EDR Killers
+title: Command Line Names a Driver Used by Qilin or The Gentlemen EDR Killers
 id: c3e6b0e4-eb44-46f1-987c-fc4072b6da1a
 status: experimental
 description: >
-  A command line named a driver file that public reporting ties to Qilin EDR killers. File names are easy to change, so
-  treat this as a hunting aid.
+  A command line named a driver file that public reporting ties to Qilin or The Gentlemen EDR killers. File names are
+  easy to change, so treat this as a hunting aid.
 references:
   - https://blog.talosintelligence.com/qilin-edr-killer/
   - https://www.trendmicro.com/en/research/25/j/agenda-ransomware-deploys-linux-variant-on-windows-systems.html
   - https://blackpointcyber.com/blog/qilin-ransomware-and-the-hidden-dangers-of-byovd/
+  - https://www.welivesecurity.com/en/eset-research/killing-me-gently-inside-gentlemens-edr-killer-framework/
+  - https://securelist.com/the-gentlemen-raas/120447/
 author: April Parker
 license: DRL-1.1
 date: 2026-12-09
@@ -54,6 +56,24 @@ detection:
       - 'eskle.sys'
       - 'TPwSav.sys'
       - 'dark.sys'
+      - 'ThrottleBlood.sys'
+      - 'nseckrnl.sys'
+      - 'GameDriverX64.sys'
+      - 'stpm_old.sys'
+      - 'stpm_new.sys'
+      - 'dmx.sys'
+      - 'G11.sys'
+      - 'googleApiUtil64.sys'
+      - 'havoc.sys'
+      - 'xkpsm.sys'
+      - 'nogbc.sys'
+      - 'viragt64.sys'
+      - 'wamsdk.sys'
+      - 'biontdrv'
+      - 'wsftprm.sys'
+      - 'ProcessMonitorDriver.sys'
+      - 'STProcessMonitorNew_clone'
+      - 'PhantomKiller_clone'
   condition: selection
 falsepositives:
   - Unlikely

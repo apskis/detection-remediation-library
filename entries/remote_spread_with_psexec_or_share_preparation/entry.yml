@@ -2,21 +2,24 @@ id: remote_spread_with_psexec_or_share_preparation
 title: Encryptor spread with PsExec, or hosts prepared for spread over SMB
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   The Qilin encryptor's spread option copies itself to other hosts and runs it with an embedded PsExec, using
   -accepteula with copy, force and no wait switches and passing its own spread and password arguments. Operators
   also share whole drives to Everyone and turn on remote symbolic link evaluation so the encryptor can reach files
-  across the network.
+  across the network. The Gentlemen locker's --spread mode shares C:\Temp as share$ to Everyone, grants ANONYMOUS LOGON
+  full control, adds share$ to NullSessionShares and sets EveryoneIncludesAnonymous, so any target can pull the
+  encryptor without credentials.
 discriminator: >
   PsExec style command lines that copy and run a binary on a remote host while passing encryptor style arguments
   (--password, --spread), or commands that grant Everyone full control of a drive share or enable remote to remote
-  and remote to local symlink evaluation.
+  and remote to local symlink evaluation, or registry and ACL changes that open shares to anonymous users
+  (NullSessionShares, EveryoneIncludesAnonymous, RestrictAnonymous 0, icacls ANONYMOUS LOGON).
 attack: [T1021.002, T1570, T1569.002]
 log_sources:
   - platform: Windows endpoints (EDR or Sysmon)
     log: Process creation
-    events: ["PsExec -accepteula \\\\host -c -f ... --password --spread", "net share c=c:\\ /grant:everyone,full", "fsutil behavior set SymlinkEvaluation R2R:1 R2L:1"]
+    events: ["PsExec -accepteula \\\\host -c -f ... --password --spread", "net share c=c:\\ /grant:everyone,full", "fsutil behavior set SymlinkEvaluation R2R:1 R2L:1", "reg add ...\\LanmanServer\\Parameters /v NullSessionShares /d share$", "icacls C:\\Temp /grant \"ANONYMOUS LOGON\":F"]
 detect:
   d3fend: [D3-PSA, D3-PLA]
   sigma: [remote_spread_with_psexec_or_share_preparation.yml]
@@ -34,13 +37,13 @@ detect:
 remediate:
   contain:
     - {action: "Isolate the source host and disable the account used, then block SMB from that host at the network layer", owner: Incident response, d3fend: [D3-NI, D3-AL]}
-    - {action: "Remove any share granted to Everyone and reset SymlinkEvaluation to its defaults", owner: Infrastructure}
+    - {action: "Remove any share granted to Everyone or anonymous users, and reset SymlinkEvaluation, NullSessionShares, EveryoneIncludesAnonymous and RestrictAnonymous to their defaults", owner: Infrastructure}
   harden:
     - {action: "Restrict SMB and admin shares between workstations with host firewall rules; allow them only from management hosts", owner: Network engineering, d3fend: [D3-ITF]}
     - {action: "Use tiered admin accounts so a domain admin credential is never typed on a workstation", owner: Identity engineering, d3fend: [D3-UAP]}
-actors: [qilin]
+actors: [qilin, gentlemen]
 industries: [life_sciences]
-sources: [groupib_2024_qilin_revisited, talos_2025_qilin, msft_2026_storm2570, acronis_2026_qilin]
+sources: [groupib_2024_qilin_revisited, talos_2025_qilin, msft_2026_storm2570, acronis_2026_qilin, checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen]
 validation:
   state: syntax_checked
   notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

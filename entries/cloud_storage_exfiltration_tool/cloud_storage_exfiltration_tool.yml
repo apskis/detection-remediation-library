@@ -7,6 +7,8 @@ description: >
 references:
   - https://blog.talosintelligence.com/uncovering-qilin-attack-methods-exposed-through-multiple-cases/
   - https://www.microsoft.com/en-us/security/blog/2026/09/24/beyond-ransomware-tracking-storm-2570-consistent-tradecraft-across-deployments/
+  - https://www.sophos.com/en-us/blog/ungentlemanly-behavior-insights-into-a-ransomware-operation
+  - https://www.group-ib.com/blog/hastalamuerte-gentlemen-raas-ttps/
 author: April Parker
 license: DRL-1.1
 date: 2026-12-09
@@ -24,6 +26,8 @@ detection:
         - '\duck.exe'
         - '\WinSCP.exe'
         - '\WinSCP.com'
+        - '\restic.exe'
+        - '\mc.exe'
     - OriginalFileName: 'rclone.exe'
   selection_args:
     CommandLine|contains:
@@ -33,7 +37,16 @@ detection:
       - ' --upload'
       - ' put '
       - '/command'
-  condition: all of selection_*
+      - ' backup '
+  selection_renamed_rclone:
+    CommandLine|contains: ' copy '
+  selection_renamed_rclone_flags:
+    CommandLine|contains:
+      - '--include-from'
+      - '--filter-from'
+      - '--multi-thread-streams'
+      - '--max-age'
+  condition: (selection_tool and selection_args) or (selection_renamed_rclone and selection_renamed_rclone_flags)
 falsepositives:
   - Data engineering and backup jobs
 level: medium

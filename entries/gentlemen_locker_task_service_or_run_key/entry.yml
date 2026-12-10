@@ -1,0 +1,47 @@
+id: gentlemen_locker_task_service_or_run_key
+title: Scheduled task, service or Run key created with a name The Gentlemen locker uses
+status: experimental
+created: 2026-12-10
+updated: 2026-12-10
+behavior: >
+  The Gentlemen locker uses fixed names. To run as SYSTEM it creates and starts a task named gentlemen_system (the C
+  variant uses TaskSystem). For persistence it creates boot tasks UpdateSystem and UpdateUser and Run values GupdateS
+  (HKLM) and GupdateU (HKCU). In spread mode it creates remote tasks DefU, UpdateGU and UpdateGU2 and their SYSTEM
+  versions DefS, UpdateGS and UpdateGS2, and remote services DefSvc, UpdateSvc and UpdateSvc2, on every host it can
+  reach.
+discriminator: >
+  schtasks, sc or reg command lines that create one of these exact task, service or Run value names. The names are
+  hard coded in the builds Microsoft, Check Point, Kaspersky and Acronis analysed. A rename defeats the rule, so pair
+  it with the behavior entries for the same procedures.
+attack: [T1053.005, T1543.003, T1547.001, T1569.002]
+log_sources:
+  - platform: Windows endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["schtasks /Create /TN UpdateSystem /SC ONSTART /RU SYSTEM", "schtasks /Create /S <target> /TN DefU", "sc \\\\<target> create DefSvc", "reg add ...\\CurrentVersion\\Run /v GupdateS"]
+    note: Remote tasks and services show on the source host's command line; on the target they appear as Security event 4698 and System event 7045.
+detect:
+  d3fend: [D3-PSA, D3-SJA]
+  sigma: [gentlemen_locker_task_service_or_run_key.yml]
+  spl:
+    - {name: "DRL: Gentlemen locker task, service or Run key name", file: gentlemen_locker_task_service_or_run_key.spl, schedule: "*/5 * * * *", earliest: "-10m", tstats: gentlemen_locker_task_service_or_run_key_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process. Tasks and services created through the API rather than schtasks or sc will not show; add Security 4698 and System 7045 searches on the same names."}
+  tuning:
+    - UpdateSystem and UpdateUser are generic enough that some software may use them. Check the action path; the locker points them at its own random named executable with --password in the arguments.
+    - Run every five minutes. The locker starts encrypting minutes after these tasks appear.
+  false_positives:
+    - Third party updaters that happen to use UpdateSystem or UpdateUser as a task name.
+  triage:
+    - Read the task or service action. Collect the executable it points at before it deletes itself.
+    - List every target named with /S or \\host in the command lines and isolate them too.
+remediate:
+  contain:
+    - {action: "Isolate the source host and every target host, then delete the tasks, services and Run values", owner: Incident response, d3fend: [D3-NI, D3-RKD]}
+    - {action: "Disable the account in the /U or -u argument, or the session account if none was given", owner: Identity operations, d3fend: [D3-AL]}
+  harden:
+    - {action: "Block remote task and service creation between workstations with host firewall rules on RPC and SMB", owner: Network engineering, d3fend: [D3-ITF]}
+    - {action: "Turn on the attack surface reduction rule that blocks process creation from PsExec and WMI commands", owner: Endpoint engineering, d3fend: [D3-ACH], sources: [msft_2026_gentlemen]}
+actors: [gentlemen]
+industries: [life_sciences]
+sources: [msft_2026_gentlemen, checkpoint_2026_gentlemen_dfir, securelist_2026_gentlemen, acronis_2026_gentlemen, unit42_2026_gentlemen]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

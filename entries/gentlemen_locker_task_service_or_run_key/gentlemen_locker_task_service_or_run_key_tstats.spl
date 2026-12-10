@@ -1,0 +1,16 @@
+| tstats summariesonly=true count min(_time) as first_seen from datamodel=Endpoint.Processes
+    where Processes.process_name IN ("schtasks.exe", "sc.exe", "reg.exe", "cmd.exe", "powershell.exe") Processes.process IN ("*gentlemen_system*", "*TaskSystem*", "*UpdateSystem*", "*UpdateUser*", "*DefU*", "*DefS*", "*UpdateGU*", "*UpdateGS*", "*DefSvc*", "*UpdateSvc*", "*GupdateS*", "*GupdateU*")
+    by Processes.dest Processes.user Processes.parent_process_name Processes.process
+| rename Processes.* as *
+| where match(process, "(?i)/tn\s+\"?(gentlemen_system|TaskSystem|UpdateSystem|UpdateUser|DefU|DefS|UpdateGU2?|UpdateGS2?)\"?(\s|$)") OR match(process, "(?i)\screate\s+\"?(DefSvc|UpdateSvc2?)\"?\s") OR match(process, "(?i)CurrentVersion.Run.*/v\s+\"?(GupdateS|GupdateU)\"?(\s|$)")
+| eval artifact=case(
+    match(process, "(?i)gentlemen_system|TaskSystem"), "SYSTEM elevation task",
+    match(process, "(?i)UpdateSystem|UpdateUser"), "boot persistence task",
+    match(process, "(?i)Gupdate[SU]"), "Run key persistence",
+    match(process, "(?i)DefSvc|UpdateSvc"), "remote spread service",
+    true(), "remote spread task")
+| rex field=process max_match=20 "(?i)(?:/s\s+|\\\\\\\\)(?<target_host>[^\\\\\s\"]+)"
+| stats sum(count) as count min(first_seen) as first_seen values(artifact) as artifacts values(target_host) as targets values(process) as commands values(parent_process_name) as parents values(user) as users by dest
+| eval target_count=mvcount(targets)
+| convert ctime(first_seen)
+| table first_seen dest artifacts target_count targets users parents commands count

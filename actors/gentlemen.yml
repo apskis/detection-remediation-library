@@ -1,0 +1,131 @@
+id: gentlemen
+name: The Gentlemen
+updated: 2026-12-10
+summary: >
+  Ransomware as a service that appeared in mid 2025, run by a former Qilin affiliate group, and among the most active
+  leak sites of 2026. Affiliates keep 90 percent of each ransom. Access usually comes through FortiGate firewalls,
+  either by exploiting CVE-2024-55591 or by guessing VPN passwords where there is no MFA. Affiliates then use a kit of
+  EDR killers built on vulnerable drivers, turn off Defender and the firewall, and steal data with Rclone. They spread
+  a self propagating Go encryptor through PsExec, WMI, remote tasks and services, or a GPO from a domain controller.
+  Windows, Linux and ESXi lockers exist. Healthcare is among the most targeted sectors.
+motivation: financial
+attribution_confidence: moderate
+
+aliases:
+  - {name: GOLD SHERWOOD, type: cluster, tracked_by: Sophos, relationship: "Sophos CTU name for the group that operates The Gentlemen", sources: [sophos_gold_sherwood, sophos_2026_ungentlemanly]}
+  - {name: Storm-2697, type: cluster, tracked_by: Microsoft, relationship: "Microsoft name for the operators who run the RaaS platform", sources: [msft_2026_gentlemen, unit42_2026_gentlemen]}
+  - {name: ArmCorp, type: former_name, tracked_by: "Group-IB, Acronis", relationship: "The Qilin affiliate group before it split from Qilin over a commission dispute and launched The Gentlemen", sources: [groupib_2026_hastalamuerte, acronis_2026_gentlemen]}
+  - {name: Phantom Mantis, type: cluster, tracked_by: PRODAFT, relationship: "Acronis and Unit 42 tie PRODAFT's name to ArmCorp and so to The Gentlemen; one news report applied it to Qilin, so treat the mapping with care", sources: [acronis_2026_gentlemen, unit42_2026_gentlemen, bleeping_2025_qilin_fortinet]}
+
+industries:
+  - industry: life_sciences
+    subsectors: [healthcare_delivery]
+    evidence: named_target
+    note: >
+      Check Point ranks healthcare the third most targeted sector on the leak site as of April 2026, and Trend Micro,
+      Microsoft, Kaspersky and Acronis all list healthcare among the sectors hit. No source publishes a healthcare
+      count in text, and none names pharmaceutical, biotech, medical device or diagnostics companies as targets.
+      Victims look opportunistic, chosen by exposed and misconfigured FortiGate devices. Victim names are not
+      recorded here.
+    last_observed: 2026-10
+    sources: [checkpoint_2026_gentlemen_dfir, trend_2025_gentlemen, msft_2026_gentlemen, securelist_2026_gentlemen, acronis_2026_gentlemen]
+
+procedures:
+  - stage: Initial access (FortiGate exploitation)
+    description: CVE-2024-55591 exploited on FortiGate management interfaces to create admin accounts, download the configuration and its stored credentials, and open VPN access; the operator shares an inventory of exploited devices with affiliates.
+    attack: [T1190]
+    coverage: remediation_only
+    gap_note: Patch FortiOS and FortiProxy, keep management interfaces off the internet, and review FortiGate admin accounts for names you did not create. FortiGate log searches are planned.
+    sources: [groupib_2026_hastalamuerte, sophos_gold_sherwood, unit42_2026_gentlemen]
+  - stage: Initial access (VPN passwords)
+    description: FortiGate SSL VPN passwords guessed against common user names, or valid accounts used where the VPN has no MFA.
+    attack: [T1110.001, T1078, T1133]
+    coverage: remediation_only
+    gap_note: Require phishing resistant MFA on every VPN and alert on VPN logins from hosting providers. VPN log formats vary too much for one search here.
+    sources: [groupib_2026_hastalamuerte, sophos_2026_ungentlemanly, trend_2025_gentlemen]
+  - stage: Discovery
+    description: Advanced IP Scanner, SoftPerfect NetScan and Nmap, nltest and net group queries for domain admins, and AD computer lists through PowerShell.
+    attack: [T1018, T1046, T1087.002, T1069.002]
+    coverage: gap
+    gap_note: Planned. Needs a baseline of which admin hosts run network scanners and domain group queries.
+    sources: [trend_2025_gentlemen, checkpoint_2026_gentlemen_dfir, sophos_2026_ungentlemanly, securelist_2026_gentlemen]
+  - stage: Credential access (backup credentials)
+    description: The Veeam configuration database queried with sqlcmd and its stored passwords decrypted; a rogue domain account added as a database owner.
+    attack: [T1555]
+    coverage: detected
+    entries: [veeam_credential_database_queried]
+    sources: [groupib_2026_hastalamuerte]
+  - stage: Credential access (LSASS and DPAPI)
+    description: Mimikatz and NetExec modules for LSASS, DPAPI backup keys exported from a domain controller, and browser credential stealers.
+    attack: [T1003.001]
+    coverage: gap
+    gap_note: Planned. Needs LSASS access events (Sysmon 10) or EDR credential theft alerts.
+    sources: [checkpoint_2026_gentlemen_dfir, groupib_2026_hastalamuerte, eset_2026_gentlemen_edr_killers]
+  - stage: Persistence (remote access tools)
+    description: AnyDesk installed with a set password, and cloudflared tunnels run as a service.
+    attack: [T1219.002]
+    coverage: detected
+    entries: [remote_access_tool_not_on_allowlist]
+    sources: [checkpoint_2026_gentlemen_dfir, trend_2025_gentlemen, sophos_2026_ungentlemanly]
+  - stage: Lateral movement (RDP)
+    description: RDP turned on with fDenyTSConnections and a firewall rule, and Restricted Admin enabled for pass the hash.
+    attack: [T1112, T1021.001]
+    coverage: detected
+    entries: [credential_caching_or_rdp_enabled_by_registry_command]
+    sources: [trend_2025_gentlemen, sophos_2026_ungentlemanly, checkpoint_2026_gentlemen_dfir]
+  - stage: Defense impairment (EDR killers)
+    description: An operator maintained kit of EDR killers that pose as security products and load vulnerable or malicious drivers such as ThrottleBlood.sys, nseckrnl.sys, stpm_new.sys, dmx.sys, G11.sys and havoc.sys.
+    attack: [T1685, T1068, T1543.003]
+    coverage: detected
+    entries: [kernel_driver_service_created_by_command]
+    sources: [eset_2026_gentlemen_edr_killers, trend_2025_gentlemen, securelist_2026_gentlemen, sophos_2026_ungentlemanly, acronis_2026_gentlemen]
+  - stage: Defense impairment (Defender and firewall)
+    description: The locker and affiliates turn off Defender real time monitoring, exclude C:\ and the locker, and turn off the Windows firewall and its service.
+    attack: [T1685, T1686.003]
+    coverage: detected
+    entries: [defender_or_firewall_disabled_by_command]
+    sources: [checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen, groupib_2026_hastalamuerte, sophos_2026_ungentlemanly]
+  - stage: Lateral movement (locker spread)
+    description: The --spread mode shares C:\Temp to Everyone and anonymous users, then runs the locker on every reachable host through PsExec, WMIC, remote tasks, remote services and WinRM.
+    attack: [T1021.002, T1570, T1569.002, T1047, T1021.006]
+    coverage: detected
+    entries: [remote_spread_with_psexec_or_share_preparation, gentlemen_locker_task_service_or_run_key]
+    sources: [checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen, securelist_2026_gentlemen]
+  - stage: Lateral movement (Group Policy)
+    description: The --gpo mode copies the locker to NETLOGON and pushes it to every domain computer with a new GPO, an immediate SYSTEM task and a forced policy refresh; affiliates also run it from NETLOGON by hand.
+    attack: [T1484.001, T1570]
+    coverage: detected
+    entries: [gpo_or_netlogon_used_to_deploy_executable]
+    sources: [checkpoint_2026_gentlemen_dfir, securelist_2026_gentlemen, trend_2025_gentlemen]
+  - stage: Persistence (locker)
+    description: Boot tasks UpdateSystem and UpdateUser, Run values GupdateS and GupdateU, and a SYSTEM task gentlemen_system for elevation.
+    attack: [T1053.005, T1547.001]
+    coverage: detected
+    entries: [gentlemen_locker_task_service_or_run_key]
+    sources: [msft_2026_gentlemen, checkpoint_2026_gentlemen_dfir, acronis_2026_gentlemen]
+  - stage: Exfiltration
+    description: Rclone, often renamed and filtered by file age, to Wasabi or an SFTP server; also Restic, the MinIO client and WinSCP.
+    attack: [T1567.002, T1048]
+    coverage: detected
+    entries: [cloud_storage_exfiltration_tool]
+    sources: [sophos_2026_ungentlemanly, groupib_2026_hastalamuerte, trend_2025_gentlemen]
+  - stage: Inhibit recovery
+    description: Shadow copies deleted with vssadmin and wmic, and backup and database services stopped.
+    attack: [T1490]
+    coverage: detected
+    entries: [shadow_copy_deletion_or_safe_mode_boot]
+    sources: [msft_2026_gentlemen, checkpoint_2026_gentlemen_dfir, securelist_2026_gentlemen]
+  - stage: Defense impairment (log clearing)
+    description: The System, Application and Security logs cleared with wevtutil on every run.
+    attack: [T1685.005]
+    coverage: detected
+    entries: [windows_event_logs_cleared_by_command]
+    sources: [securelist_2026_gentlemen, sophos_2026_ungentlemanly]
+  - stage: Impact (ESXi)
+    description: An ESXi locker powers off and kills every VM, then encrypts datastores; it persists as /bin/.vmware-authd.
+    attack: [T1486]
+    coverage: gap
+    gap_note: Planned. Needs ESXi shell and syslog forwarding to catch vim-cmd power off loops and changes to /etc/rc.local.d/local.sh.
+    sources: [checkpoint_2026_gentlemen_dfir, acronis_2026_gentlemen]
+
+sources: [trend_2025_gentlemen, groupib_2026_hastalamuerte, checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen, eset_2026_gentlemen_edr_killers, securelist_2026_gentlemen, unit42_2026_gentlemen, sophos_2026_ungentlemanly, sophos_gold_sherwood, acronis_2026_gentlemen]

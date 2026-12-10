@@ -1,9 +1,9 @@
 | tstats summariesonly=true count min(_time) as first_seen from datamodel=Endpoint.Processes
-    where (Processes.process_name="sc.exe" Processes.process="*create*" Processes.process="*kernel*") OR Processes.process="*rwdrv.sys*" OR Processes.process="*hlpdrv.sys*" OR Processes.process="*eskle.sys*" OR Processes.process="*TPwSav.sys*" OR Processes.process="*dark.sys*"
+    where (Processes.process_name="sc.exe" Processes.process="*create*" Processes.process="*kernel*") OR Processes.process="*rwdrv.sys*" OR Processes.process="*hlpdrv.sys*" OR Processes.process="*eskle.sys*" OR Processes.process="*TPwSav.sys*" OR Processes.process="*dark.sys*" OR Processes.process="*ThrottleBlood.sys*" OR Processes.process="*nseckrnl.sys*" OR Processes.process="*GameDriverX64.sys*" OR Processes.process="*stpm_old.sys*" OR Processes.process="*stpm_new.sys*" OR Processes.process="*dmx.sys*" OR Processes.process="*G11.sys*" OR Processes.process="*googleApiUtil64.sys*" OR Processes.process="*havoc.sys*" OR Processes.process="*xkpsm.sys*" OR Processes.process="*nogbc.sys*" OR Processes.process="*viragt64.sys*" OR Processes.process="*wamsdk.sys*" OR Processes.process="*biontdrv*" OR Processes.process="*wsftprm.sys*" OR Processes.process="*ProcessMonitorDriver.sys*" OR Processes.process="*STProcessMonitorNew_clone*" OR Processes.process="*PhantomKiller_clone*"
     by Processes.dest Processes.user Processes.parent_process_name Processes.process
 | rename Processes.* as *
 | rex field=process "(?i)(?<driver_file>[\w\-]+\.sys)"
-| eval reason=if(match(process, "(?i)(rwdrv|hlpdrv|eskle|TPwSav|dark)\.sys"), "driver named in Qilin reporting", "kernel service created with sc")
+| eval reason=if(match(process, "(?i)(rwdrv|hlpdrv|eskle|TPwSav|dark|ThrottleBlood|nseckrnl|GameDriverX64|stpm_old|stpm_new|dmx|G11|googleApiUtil64|havoc|xkpsm|nogbc|viragt64|wamsdk|biontdrv\w*|wsftprm|ProcessMonitorDriver|STProcessMonitorNew_clone\w*|PhantomKiller_clone\w*)\.sys"), "driver named in ransomware reporting", "kernel service created with sc")
 | stats sum(count) as count min(first_seen) as first_seen values(reason) as reasons values(driver_file) as drivers values(process) as commands values(parent_process_name) as parents values(user) as users by dest
 | convert ctime(first_seen)
 | table first_seen dest reasons drivers users parents commands count

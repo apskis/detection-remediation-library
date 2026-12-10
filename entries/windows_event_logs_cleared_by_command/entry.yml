@@ -2,7 +2,7 @@ id: windows_event_logs_cleared_by_command
 title: Windows event logs cleared from the command line
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   Qilin operators and the encryptor clear every Windows event log that has records, using a PowerShell loop over
   Get-WinEvent and the event log session ClearLog method; Talos also saw logs cleared with Mimikatz and Sophos saw
@@ -33,9 +33,9 @@ remediate:
   harden:
     - {action: "Forward Windows Security, System and PowerShell logs off the host in near real time so clearing does not erase the record", owner: Security engineering}
     - {action: "Turn on PowerShell script block logging", owner: Endpoint engineering, d3fend: [D3-ACH]}
-actors: [qilin]
+actors: [qilin, gentlemen]
 industries: [life_sciences]
-sources: [groupib_2024_qilin_revisited, talos_2025_qilin, halcyon_2024_qilin_b, sophos_2024_qilin_chrome]
+sources: [groupib_2024_qilin_revisited, talos_2025_qilin, halcyon_2024_qilin_b, sophos_2024_qilin_chrome, securelist_2026_gentlemen, sophos_2026_ungentlemanly]
 validation:
   state: syntax_checked
   notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

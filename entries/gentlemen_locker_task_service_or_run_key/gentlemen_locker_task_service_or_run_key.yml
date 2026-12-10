@@ -1,0 +1,76 @@
+title: The Gentlemen Locker Scheduled Task Names
+id: 8872ed23-aa27-4d3e-a35d-e7171d5d5fe5
+status: experimental
+description: >
+  schtasks created a task with a name hard coded in The Gentlemen locker: gentlemen_system or TaskSystem for SYSTEM
+  elevation, UpdateSystem or UpdateUser for boot persistence, or DefU, DefS, UpdateGU and UpdateGS for remote spread.
+references:
+  - https://www.microsoft.com/en-us/security/blog/2026/05/28/the-gentlemen-ransomware-dissecting-a-self-propagating-go-encryptor/
+  - https://research.checkpoint.com/2026/dfir-report-the-gentlemen/
+  - https://securelist.com/the-gentlemen-raas/120447/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-10
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  selection_name:
+    CommandLine|contains:
+      - 'gentlemen_system'
+      - '/tn "TaskSystem"'
+      - '/tn TaskSystem'
+      - '/tn UpdateSystem'
+      - '/tn UpdateUser'
+      - '/tn DefU '
+      - '/tn DefS '
+      - '/tn UpdateGU'
+      - '/tn UpdateGS'
+  condition: all of selection_*
+falsepositives:
+  - Third party updaters that use UpdateSystem or UpdateUser as a task name
+level: high
+---
+title: The Gentlemen Locker Service or Run Key Names
+id: f22fb248-2878-45e9-9edc-0b6fe6430e4b
+status: experimental
+description: >
+  sc created a service named DefSvc, UpdateSvc or UpdateSvc2 (remote spread), or reg added a Run value named GupdateS
+  or GupdateU (persistence). Both name sets are hard coded in The Gentlemen locker.
+references:
+  - https://research.checkpoint.com/2026/dfir-report-the-gentlemen/
+  - https://www.acronis.com/en/tru/posts/the-gentlemen-a-closer-look-at-a-not-so-gentle-ransomware-as-a-service-operation/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-10
+tags:
+  - attack.persistence
+  - attack.t1543.003
+  - attack.t1547.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_sc:
+    Image|endswith: '\sc.exe'
+    CommandLine|contains: ' create '
+  selection_sc_name:
+    CommandLine|contains:
+      - 'DefSvc'
+      - 'UpdateSvc'
+  selection_run:
+    CommandLine|contains: 'CurrentVersion\Run'
+  selection_run_name:
+    CommandLine|contains:
+      - 'GupdateS'
+      - 'GupdateU'
+  condition: (selection_sc and selection_sc_name) or (selection_run and selection_run_name)
+falsepositives:
+  - Unlikely
+level: critical
