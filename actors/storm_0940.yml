@@ -9,6 +9,7 @@ summary: >
   out the work, including the October 2026 ConnectWise Cloud Backup supply chain compromise.
 motivation: espionage
 attribution_confidence: moderate
+clusters: [state_intrusion]
 
 aliases:
   - {name: UNC7228, type: cluster, tracked_by: Google, relationship: "ARTEX campaign that Google states overlaps with the activity Microsoft tracks as Storm-0940", sources: [gtig_2026_artex_friends]}

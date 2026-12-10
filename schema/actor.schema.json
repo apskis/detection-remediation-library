@@ -3,7 +3,7 @@
   "title": "Threat actor profile",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "updated", "summary", "motivation", "attribution_confidence", "aliases", "industries", "procedures", "sources"],
+  "required": ["id", "name", "updated", "summary", "motivation", "attribution_confidence", "clusters", "aliases", "industries", "procedures", "sources"],
   "properties": {
     "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
     "name": {"type": "string"},
@@ -11,6 +11,24 @@
     "summary": {"type": "string"},
     "motivation": {"enum": ["financial", "espionage", "hacktivism", "destruction", "mixed", "unknown"]},
     "attribution_confidence": {"enum": ["low", "moderate", "high"]},
+    "clusters": {"type": "array", "minItems": 1, "items": {"type": "string"},
+      "description": "Cluster ids from clusters.yml: the families of activity this actor belongs to. Hybrids list more than one."},
+    "related": {
+      "type": "array",
+      "description": "Reported relationships to other actors in the library. Record each pair once, on either actor.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["actor", "type", "confidence", "note", "sources"],
+        "properties": {
+          "actor": {"type": "string"},
+          "type": {"enum": ["split_from", "rebrand_of", "overlaps", "shares_infrastructure", "sells_access_to", "affiliate_of"]},
+          "confidence": {"enum": ["high", "moderate", "low"]},
+          "note": {"type": "string"},
+          "sources": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+        }
+      }
+    },
     "case_study": {"type": "string"},
     "aliases": {
       "type": "array",
