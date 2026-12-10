@@ -164,7 +164,7 @@ or education. Most reporting names a sector without a subsector; those links app
 
 ## Status
 
-Version 0.5.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+Version 0.6.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
 documentation. **No search has been run against production data yet**, so each entry is marked `experimental` with
 validation state `syntax_checked`. Treat thresholds as starting points.
 
