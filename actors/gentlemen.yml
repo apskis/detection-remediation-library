@@ -29,6 +29,45 @@ industries:
       recorded here.
     last_observed: 2026-10
     sources: [checkpoint_2026_gentlemen_dfir, trend_2025_gentlemen, msft_2026_gentlemen, securelist_2026_gentlemen, acronis_2026_gentlemen]
+  - industry: manufacturing
+    evidence: named_target
+    note: >
+      The most targeted sector. Trend Micro calls manufacturing the hardest hit in 2025, Acronis lists it first,
+      and Unit 42 counts 103 of 580 claimed victims through July 2026, from a public leak site tracker. Kaspersky
+      also names it. No source names a manufacturing subsector.
+    last_observed: 2026-10
+    sources: [trend_2025_gentlemen, unit42_2026_gentlemen, securelist_2026_gentlemen, acronis_2026_gentlemen]
+  - industry: financial_services
+    subsectors: [insurance]
+    evidence: named_target
+    note: Trend Micro lists insurance fourth among the sectors hit, after manufacturing, construction and healthcare.
+    last_observed: 2025-08
+    sources: [trend_2025_gentlemen]
+  - industry: financial_services
+    evidence: named_target
+    note: >
+      Microsoft, Kaspersky and Acronis name financial organizations among victims, in a secondary tier behind
+      manufacturing and technology. No other subsector is named.
+    last_observed: 2026-10
+    sources: [msft_2026_gentlemen, securelist_2026_gentlemen, acronis_2026_gentlemen]
+  - industry: technology
+    subsectors: [it_msp]
+    evidence: named_target
+    note: Kaspersky names IT services among the industries hit.
+    last_observed: 2026-06
+    sources: [securelist_2026_gentlemen]
+  - industry: technology
+    evidence: named_target
+    note: Acronis ranks technology second among the most targeted sectors, out of more than 800 claimed victims.
+    last_observed: 2026-10
+    sources: [acronis_2026_gentlemen]
+  - industry: government_education
+    evidence: named_target
+    note: >
+      Microsoft names education among the sectors hit, and Acronis lists education and government in its secondary
+      tier. No source says which level of government or education.
+    last_observed: 2026-10
+    sources: [msft_2026_gentlemen, acronis_2026_gentlemen]
 
 procedures:
   - stage: Initial access (FortiGate exploitation)

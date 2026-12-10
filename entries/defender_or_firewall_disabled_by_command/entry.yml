@@ -41,7 +41,7 @@ remediate:
     - {action: "Manage Defender exclusions centrally and turn off local exclusion merge so command line exclusions are ignored", owner: Endpoint engineering, d3fend: [D3-ACH]}
     - {action: "Alert on Defender configuration change events (5001, 5007) from every endpoint", owner: Security engineering, sources: [sophos_2026_ungentlemanly]}
 actors: [gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen, trend_2025_gentlemen, groupib_2026_hastalamuerte, sophos_2026_ungentlemanly, securelist_2026_gentlemen]
 validation:
   state: syntax_checked

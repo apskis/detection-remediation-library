@@ -2,7 +2,7 @@ id: mailbox_security_notice_suppression
 title: Password reset and MFA change notices deleted or hidden by inbox rule
 status: experimental
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-10
 behavior: >
   So the victim does not notice, the actor deletes password reset confirmations and alerts about MFA changes, or
   creates an inbox rule that deletes or moves them.
@@ -33,7 +33,7 @@ remediate:
     - {action: "Send reset and MFA change notices to a second channel the attacker does not control (manager or security team)", owner: Identity engineering, d3fend: [D3-ACH], sources: [gtig_2026_unc6671]}
     - {action: "Alert on new inbox rules that delete or move mail, regardless of keywords", owner: SOC, d3fend: [D3-UBA]}
 actors: [helix]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [gtig_2026_unc6671, crowdstrike_2026_cordial_spider, helix_case_study]
 validation:
   state: syntax_checked

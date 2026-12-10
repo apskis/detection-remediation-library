@@ -2,7 +2,7 @@ id: entra_app_credential_added_or_role_self_assigned
 title: Application adds its own credentials or assigns itself a privileged role (Entra ID)
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   Once inside a tenant through a trusted application, the actor adds new credentials to applications so access
   survives a secret rotation, and changes users, groups and privileged roles. In one Storm-0940 intrusion a
@@ -38,7 +38,7 @@ remediate:
     - {action: "Grant privileged directory roles only through Privileged Identity Management, and alert on any permanent role grant to an application", owner: Identity engineering, d3fend: [D3-UAP], sources: [ms_entra_secops_apps]}
     - {action: "Restrict who can add credentials to applications with app management policies, and prefer certificates over secrets", owner: Identity engineering, d3fend: [D3-CH], sources: [ms_entra_secops_apps]}
 actors: [storm_0940]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [msft_2026_storm0940_artex, msft_2026_artex_defenders, ms_entra_audit_activities, ms_entra_secops_apps]
 validation:
   state: syntax_checked

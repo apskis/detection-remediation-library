@@ -2,7 +2,7 @@ id: entra_service_principal_secret_failure_then_success
 title: Service principal sign in fails on its secret, then succeeds from the same address (Entra ID)
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   The actor signs in as a vendor application that customer tenants already trust, using credentials stolen from the
   vendor, so no user has to sign in. In the ConnectWise compromise Storm-0940 tried more than 2,250 tenants this way,
@@ -42,7 +42,7 @@ remediate:
     - {action: "Apply Conditional Access for workload identities to limit vendor applications to their published address ranges", owner: Identity engineering, d3fend: [D3-NRAM]}
     - {action: "Ask vendors to use certificates or federated credentials instead of client secrets", owner: Third party risk, d3fend: [D3-CH], sources: [ms_entra_secops_apps]}
 actors: [storm_0940]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [msft_2026_storm0940_artex, msft_2026_artex_defenders, ms_sp_signin_table, ms_entra_error_codes, ms_entra_secops_apps]
 validation:
   state: syntax_checked

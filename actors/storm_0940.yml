@@ -1,6 +1,6 @@
 id: storm_0940
 name: Storm-0940
-updated: 2026-12-09
+updated: 2026-12-10
 summary: >
   Actor Microsoft assesses as China state aligned and active since 2021, aiming at data theft across many industries.
   Its known methods are password spraying, exploiting internet facing applications, adding credentials to existing
@@ -23,6 +23,54 @@ industries:
       manufacturing operations and broad SaaS integrations share that exposure; that link is this library's analysis.
     last_observed: 2026-10
     sources: [msft_2026_storm0940_artex, gtig_2026_artex_friends]
+  - industry: manufacturing
+    subsectors: [chemicals, automotive, semiconductors]
+    evidence: named_target
+    note: >
+      Microsoft lists automotive, chemicals, manufacturing and semiconductor organizations among the industries
+      targeted, out of hundreds of organizations worldwide, with no count per sector.
+    last_observed: 2026-10
+    sources: [msft_2026_storm0940_artex]
+  - industry: manufacturing
+    subsectors: [industrial_automation, semiconductors]
+    evidence: named_target
+    note: >
+      Google reports industrial automation and semiconductor manufacturing and design targets in the US and Europe
+      for UNC7228, a cluster it says overlaps with Storm-0940, using victim data from Wiz. The overlap is not a
+      confirmed attribution.
+    last_observed: 2026-10
+    sources: [gtig_2026_artex_friends]
+  - industry: financial_services
+    evidence: named_target
+    note: >
+      Microsoft lists financial services among the industries targeted, with no subsector. Reports of attacks on
+      Asian banks in the same period concern other actors and are not counted here.
+    last_observed: 2026-10
+    sources: [msft_2026_storm0940_artex]
+  - industry: technology
+    subsectors: [software]
+    evidence: named_target
+    note: >
+      Software and IT vendors are the main route in. Microsoft ties Storm-0940 to a supply chain compromise through
+      ConnectWise that reached more than 2,250 customer tenants and lists software and technology among its targets.
+      Wiz saw an overlapping actor target multiple IT and software vendors throughout October 2026.
+    last_observed: 2026-10
+    sources: [msft_2026_storm0940_artex, wiz_2026_artex_in_the_wild]
+  - industry: technology
+    subsectors: [telecom]
+    evidence: named_target
+    note: >
+      Google reports telecommunications targets for UNC7228, a cluster it says overlaps with Storm-0940. The overlap
+      is not a confirmed attribution.
+    last_observed: 2026-10
+    sources: [gtig_2026_artex_friends]
+  - industry: government_education
+    evidence: named_target
+    note: >
+      Microsoft lists government among the industries targeted, without saying national or local. No source names
+      education.
+    last_observed: 2026-10
+    sources: [msft_2026_storm0940_artex]
 
 procedures:
   - stage: Reconnaissance

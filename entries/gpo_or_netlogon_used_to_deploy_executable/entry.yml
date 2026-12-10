@@ -41,7 +41,7 @@ remediate:
     - {action: "Alert on new GPOs, GPO links and writes to NETLOGON and SYSVOL through directory service and file auditing on domain controllers", owner: Security engineering, sources: [trend_2025_gentlemen]}
     - {action: "Limit who can create and link GPOs to a small tier 0 group that signs in only from privileged access workstations", owner: Identity engineering, d3fend: [D3-UAP]}
 actors: [gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [checkpoint_2026_gentlemen_dfir, securelist_2026_gentlemen, trend_2025_gentlemen, groupib_2026_hastalamuerte, sophos_2026_ungentlemanly]
 validation:
   state: syntax_checked

@@ -1,8 +1,9 @@
 # Detection and Remediation Library
 
-Detections for the threat actors that target life sciences, each paired with the remediation that removes what it
-finds and the role that owns the fix. Organized by threat actor and by industry, written in Sigma and Splunk SPL,
-and mapped to MITRE ATT&CK and MITRE D3FEND.
+Detections for the threat actors that target life sciences, manufacturing, financial services, technology, and
+government and education, each paired with the remediation that removes what it finds and the role that owns the fix.
+Organized by threat actor and by industry, written in Sigma and Splunk SPL, and mapped to MITRE ATT&CK and MITRE
+D3FEND.
 
 Every entry starts from public threat reporting on a named actor, not from a generic rule catalog.
 
@@ -143,6 +144,23 @@ are chosen by exposed FortiGate devices, so procedures vary by affiliate. No vic
 | Shadow copies deleted | T1490 | Detected | `shadow_copy_deletion_or_safe_mode_boot` |
 | Event logs cleared | T1685.005 | Detected | `windows_event_logs_cleared_by_command` |
 | ESXi encryption | T1486 | Gap (planned) | |
+
+## Industries
+
+Each industry file rates how much of a threat each actor is to the sector (high, medium or low) and says why. Each
+actor file records the evidence for every link: **named target** (public reporting names the sector), **lure only**
+(the sector appears only in lures) or **adjacent** (this library's analysis, explained in the note).
+
+| Industry | High threat | Medium threat | Low threat |
+| --- | --- | --- | --- |
+| Life sciences and healthcare | Helix, Qilin, Vortex, The Gentlemen | Storm-0940 | |
+| Manufacturing | Qilin, The Gentlemen, Storm-0940 | | Helix |
+| Financial services | Helix | Qilin, The Gentlemen, Storm-0940 | |
+| Technology and SaaS | Storm-0940 | Helix, The Gentlemen, Qilin | |
+| Government and education | | Qilin, The Gentlemen, Storm-0940 | |
+
+Vortex is reported only against healthcare and pharmaceutical organizations, and no source ties Helix to government
+or education. Most reporting names a sector without a subsector; those links apply to the whole sector.
 
 ## Status
 

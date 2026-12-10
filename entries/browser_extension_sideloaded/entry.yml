@@ -2,7 +2,7 @@ id: browser_extension_sideloaded
 title: Browser extension loaded from outside the store, or contact with the Helix extension host
 status: experimental
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-10
 behavior: >
   The actor gets the victim to install an extension posing as Google Chrome, served from oskeysetup[.]com. It steals
   cookies and Microsoft and Google session tokens, logs keystrokes, reads login QR codes and gives remote control
@@ -38,7 +38,7 @@ remediate:
     - {action: "Allow only managed browser extensions through browser policy (ExtensionInstallAllowlist with a default block) and disable developer mode", owner: Endpoint engineering, d3fend: [D3-ACH, D3-EAL], sources: [unit42_2026_dialing_for_data]}
     - {action: "Keep an inventory of installed extensions across the fleet and review new ones weekly", owner: Endpoint engineering, d3fend: [D3-SWI]}
 actors: [helix]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [unit42_2026_dialing_for_data, helix_case_study]
 validation:
   state: syntax_checked

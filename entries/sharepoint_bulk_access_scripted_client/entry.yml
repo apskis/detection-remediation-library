@@ -2,7 +2,7 @@ id: sharepoint_bulk_access_scripted_client
 title: Bulk SharePoint or OneDrive file access by a scripting client
 status: experimental
 created: 2026-12-03
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   With a stolen session the actor inventories SharePoint and pulls files with Python or PowerShell scripts, often from
   an address used only for exfiltration. Later intrusions log FileAccessed rather than FileDownloaded, which evades
@@ -39,7 +39,7 @@ remediate:
     - {action: "Restrict SharePoint and OneDrive access from unmanaged devices to browser only with downloads blocked", owner: SaaS security, d3fend: [D3-ACH, D3-WSAM]}
     - {action: "Apply sensitivity labels and restrict search exposure for research, clinical and patient content", owner: Data governance, d3fend: [D3-DI, D3-UAP]}
 actors: [helix, vortex]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [gtig_2026_blackfile, gtig_2026_unc6671, reliaquest_2026_helix, unit42_2026_dialing_for_data, helix_case_study]
 validation:
   state: syntax_checked

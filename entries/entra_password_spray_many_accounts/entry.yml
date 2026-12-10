@@ -2,7 +2,7 @@ id: entra_password_spray_many_accounts
 title: Password spray against many accounts from one address (Entra ID)
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   Automated tooling sprays Microsoft 365 and Exchange Online accounts from a small set of addresses, mixing broad low
   rate attempts with sustained attempts on chosen identities. Storm-0940's October 2026 spray produced more than
@@ -42,7 +42,7 @@ remediate:
     - {action: "Require phishing resistant MFA so a guessed password alone does not give access", owner: Identity engineering, d3fend: [D3-MFA], sources: [ms_password_spray_playbook]}
     - {action: "Turn on password protection with a custom banned password list", owner: Identity engineering, d3fend: [D3-SPP]}
 actors: [storm_0940]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [msft_2026_storm0940_artex, wiz_2026_artex_in_the_wild, ms_entra_error_codes, ms_entra_smart_lockout, ms_password_spray_playbook]
 validation:
   state: syntax_checked

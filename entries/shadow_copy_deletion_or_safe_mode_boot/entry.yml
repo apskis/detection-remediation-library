@@ -36,7 +36,7 @@ remediate:
     - {action: "Keep immutable or offline backups that domain credentials cannot delete, and test restores", owner: Infrastructure}
     - {action: "Block vssadmin, wmic shadowcopy and bcdedit safeboot use outside approved tools with attack surface reduction or application control", owner: Endpoint engineering, d3fend: [D3-EAL]}
 actors: [qilin, gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [groupib_2024_qilin_revisited, talos_2025_qilin, acronis_2026_qilin, msft_2026_gentlemen, checkpoint_2026_gentlemen_dfir]
 validation:
   state: syntax_checked

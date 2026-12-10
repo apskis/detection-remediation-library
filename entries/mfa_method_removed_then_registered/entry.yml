@@ -2,7 +2,7 @@ id: mfa_method_removed_then_registered
 title: MFA methods removed or reset, then a new method registered within the hour (Okta and Entra ID)
 status: experimental
 created: 2026-12-03
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   The operator removes the victim's existing MFA devices, or talks the help desk into resetting them, and then
   registers its own device so the victim cannot approve or deny later sign ins.
@@ -40,7 +40,7 @@ remediate:
     - {action: "Enforce phishing resistant MFA so a relayed session cannot complete enrollment", owner: Identity engineering, d3fend: [D3-MFA], sources: [gtig_2026_unc6671]}
     - {action: "Alert the user on a second channel (manager or personal email on record) whenever all factors are reset", owner: Identity engineering, d3fend: [D3-ACH]}
 actors: [helix, vortex]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [crowdstrike_2026_cordial_spider, gtig_2026_blackfile, ms_entra_audit_activities, helix_case_study, unit42_2026_dialing_for_data]
 validation:
   state: syntax_checked

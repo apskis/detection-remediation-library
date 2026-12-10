@@ -38,7 +38,7 @@ remediate:
     - {action: "Enable the Microsoft vulnerable driver blocklist and hypervisor protected code integrity (memory integrity)", owner: Endpoint engineering, d3fend: [D3-DLIC]}
     - {action: "Turn on EDR tamper protection and alert when an agent stops reporting", owner: Security engineering}
 actors: [qilin, gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [talos_2025_qilin, talos_2026_qilin_edr_killer, trend_2025_agenda_linux_on_windows, blackpoint_2025_qilin_byovd, eset_2026_gentlemen_edr_killers, securelist_2026_gentlemen, sophos_2026_ungentlemanly, acronis_2026_gentlemen]
 validation:
   state: syntax_checked
