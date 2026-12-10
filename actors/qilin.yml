@@ -1,6 +1,6 @@
 id: qilin
 name: Qilin
-updated: 2026-12-09
+updated: 2026-12-10
 summary: >
   Ransomware as a service operating since 2022, first as Agenda. Affiliates keep most of each ransom and use double
   extortion: they steal data, then encrypt Windows, Linux and VMware ESXi systems. Access usually comes from valid VPN
@@ -26,6 +26,37 @@ industries:
       source and period. No source names pharmaceutical, biotech or medical device companies as explicit targets.
     last_observed: 2026-10
     sources: [hc3_2024_qilin, talos_2026_qilin_japan, acronis_2026_qilin]
+  - industry: manufacturing
+    evidence: named_target
+    note: >
+      HC3 ranked manufacturing first on the leak site in June 2024 at 21 percent, and Cisco Talos ranked it first
+      again at about 23 percent of cases and in its 2025 worldwide list. Trend Micro lists it among the hardest hit
+      sectors. No source names a manufacturing subsector. Microsoft's report on the affiliate Storm-2570 also names
+      chemicals, but that affiliate works for several ransomware services, so it is not counted here.
+    last_observed: 2025-12
+    sources: [hc3_2024_qilin, talos_2025_qilin, talos_2026_qilin_japan, trend_2025_agenda_linux_on_windows]
+  - industry: financial_services
+    evidence: named_target
+    note: >
+      HC3 ranked financial services third on the leak site in June 2024 at 14 percent. Trend Micro lists it among the
+      hardest hit sectors in 2025, and Cisco Talos puts finance at about 5 percent of cases. No subsector is named.
+    last_observed: 2025-10
+    sources: [hc3_2024_qilin, talos_2025_qilin, trend_2025_agenda_linux_on_windows]
+  - industry: technology
+    evidence: named_target
+    note: >
+      HC3 ranked technology fifth on the leak site in June 2024 at 8 percent, and Trend Micro lists it among the
+      hardest hit sectors in 2025. No subsector is named.
+    last_observed: 2025-10
+    sources: [hc3_2024_qilin, trend_2025_agenda_linux_on_windows]
+  - industry: government_education
+    evidence: named_target
+    note: >
+      HC3 names education among Qilin's targets and counted government at 4 percent of leak site victims in June
+      2024. Cisco Talos puts education at about 5 percent of cases, and Trend Micro notes attacks on public sector
+      entities. No source says which level of government or education.
+    last_observed: 2025-10
+    sources: [hc3_2024_qilin, talos_2025_qilin, trend_2025_agenda_linux_on_windows]
 
 procedures:
   - stage: Initial access (VPN credentials)

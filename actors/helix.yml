@@ -1,6 +1,6 @@
 id: helix
 name: Helix
-updated: 2026-12-03
+updated: 2026-12-10
 summary: >
   Extortion brand likely operated by the cybercriminal cluster tracked as UNC6671 and CORDIAL SPIDER.
   Uses help desk style vishing and live phishing pages to capture credentials and sessions, enrolls its
@@ -34,6 +34,40 @@ industries:
       shared by several groups, so these pages show targeting by the kit family, not confirmed Helix operations.
     last_observed: 2026-11
     sources: [helix_case_study]
+  - industry: manufacturing
+    evidence: named_target
+    note: >
+      Google saw lure domains aimed at manufacturing among other industries in April and May 2026, at the level of
+      the parent cluster UNC6671. It is a small share: one of 83 targeted organizations in GuidePoint's count.
+    last_observed: 2026-05
+    sources: [gtig_2026_unc6671, guidepoint_2026_falcon]
+  - industry: financial_services
+    subsectors: [investment, insurance]
+    evidence: named_target
+    note: >
+      The most targeted sector. GuidePoint counts 40 percent of 83 targeted organizations as hedge fund, venture
+      capital, private equity, asset management or other financial firms, with insurance brokerage targeted in
+      August 2026. Google saw the target profile narrow to financial and legal firms by July 2026 and tagged 35 of
+      72 lure domains as financial services. Both report at the level of the parent cluster UNC6671.
+    last_observed: 2026-08
+    sources: [gtig_2026_unc6671, guidepoint_2026_falcon]
+  - industry: financial_services
+    subsectors: [fintech]
+    evidence: lure_only
+    note: >
+      A lure domain impersonating a payments company appears in a phishing panel cluster that overlaps with the
+      parent cluster. The panel is shared by several groups, so this shows targeting by the kit, not confirmed Helix
+      operations.
+    last_observed: 2026-01
+    sources: [push_2026_phishing_panel]
+  - industry: technology
+    evidence: named_target
+    note: >
+      Google saw the parent cluster turn toward large technology organizations in June 2026, apparently for
+      intellectual property and source code, and tagged 20 of 72 lure domains as technology. GuidePoint counts 5 of
+      83 targeted organizations in technology.
+    last_observed: 2026-08
+    sources: [gtig_2026_unc6671, guidepoint_2026_falcon]
 
 procedures:
   - stage: Initial access

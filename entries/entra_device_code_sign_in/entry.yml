@@ -2,7 +2,7 @@ id: entra_device_code_sign_in
 title: Successful device code sign in from an unmanaged device (Entra ID)
 status: experimental
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-10
 behavior: >
   The caller, posing as the target's manager or IT, has the victim enter a device code at Microsoft's real sign in
   page. The operator's session receives the tokens, and no password is typed into a fake page.
@@ -35,7 +35,7 @@ remediate:
     - {action: "Block device code flow with Conditional Access except for named exception groups, starting in report only mode", owner: Identity engineering, d3fend: [D3-ACH], sources: [ms_entra_device_code_flow, reliaquest_2026_helix]}
     - {action: "Teach staff that a caller asking them to type a code into a Microsoft page is an attack", owner: Security awareness}
 actors: [helix]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [reliaquest_2026_helix, ms_signinlogs_table, ms_entra_device_code_flow, helix_case_study]
 validation:
   state: syntax_checked

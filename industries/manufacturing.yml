@@ -1,0 +1,52 @@
+id: manufacturing
+name: Manufacturing
+updated: 2026-12-10
+summary: >
+  Discrete and process manufacturers, chemicals, automotive, semiconductors and electronics, and the industrial
+  automation suppliers they depend on. Downtime on the plant floor costs money by the hour, which makes these
+  organizations a favorite of ransomware crews, and their designs, formulas and supplier networks draw state
+  backed intrusion.
+subsectors:
+  - {id: industrial, name: Industrial and discrete manufacturing}
+  - {id: chemicals, name: Chemicals}
+  - {id: automotive, name: Automotive}
+  - {id: semiconductors, name: Semiconductors and electronics}
+  - {id: industrial_automation, name: Industrial automation and OT}
+crown_jewels:
+  - Product designs, CAD files and process recipes
+  - Formulas and materials data
+  - Production schedules and the systems that keep lines running (MES, historians, ERP)
+  - Supplier and customer contracts, pricing and order data
+  - Engineering workstations and remote access paths into plant networks
+common_platforms:
+  - Windows Active Directory domains shared by office and plant networks
+  - VPN and firewall appliances for remote and supplier access
+  - ERP and MES systems, often on premises
+  - Remote monitoring and management tools used by IT and integrators
+  - VMware ESXi for plant and office servers
+actors:
+  - actor: qilin
+    relevance: high
+    why: >
+      Manufacturing is the sector Qilin hits most. HC3 put it first on the leak site in June 2024, and Cisco Talos
+      ranked it first again for 2025 at about 23 percent of cases. Affiliates pick victims by available access, so
+      any manufacturer with an exposed VPN or remote access tool is in range.
+  - actor: gentlemen
+    relevance: high
+    why: >
+      Manufacturing is The Gentlemen's most targeted sector: first in Trend Micro's and Acronis's rankings, and 103
+      of 580 claimed victims through July 2026 in Unit 42's count. Victims are picked by exposed FortiGate devices,
+      so a manufacturer running FortiGate VPNs, Veeam and a flat Windows domain is in range.
+  - actor: storm_0940
+    relevance: high
+    why: >
+      Microsoft names automotive, chemicals, manufacturing and semiconductor organizations among Storm-0940's
+      targets, and Google reports semiconductor and industrial automation targets for an overlapping cluster. It
+      reaches customers through software vendors they already trust, so a manufacturer's own vendors are part of
+      the exposure.
+  - actor: helix
+    relevance: low
+    why: >
+      Google saw manufacturing among the industries Helix's parent cluster went after in April and May 2026, but it
+      is a small share: one of 83 organizations in GuidePoint's count. The playbook targets identity and SaaS data,
+      not plant systems.

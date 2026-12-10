@@ -34,7 +34,7 @@ remediate:
     - {action: "Forward Windows Security, System and PowerShell logs off the host in near real time so clearing does not erase the record", owner: Security engineering}
     - {action: "Turn on PowerShell script block logging", owner: Endpoint engineering, d3fend: [D3-ACH]}
 actors: [qilin, gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [groupib_2024_qilin_revisited, talos_2025_qilin, halcyon_2024_qilin_b, sophos_2024_qilin_chrome, securelist_2026_gentlemen, sophos_2026_ungentlemanly]
 validation:
   state: syntax_checked

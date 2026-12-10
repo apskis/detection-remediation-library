@@ -38,7 +38,7 @@ remediate:
     - {action: "Turn on LSA protection and Credential Guard so cleartext caching and LSASS reads fail", owner: Endpoint engineering, d3fend: [D3-PH]}
     - {action: "Allow RDP only from management hosts through host firewall policy", owner: Network engineering, d3fend: [D3-ITF]}
 actors: [qilin, gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [talos_2025_qilin, talos_2026_qilin_japan, trend_2025_gentlemen, sophos_2026_ungentlemanly, checkpoint_2026_gentlemen_dfir]
 validation:
   state: syntax_checked

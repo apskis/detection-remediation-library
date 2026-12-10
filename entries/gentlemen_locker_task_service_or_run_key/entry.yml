@@ -40,7 +40,7 @@ remediate:
     - {action: "Block remote task and service creation between workstations with host firewall rules on RPC and SMB", owner: Network engineering, d3fend: [D3-ITF]}
     - {action: "Turn on the attack surface reduction rule that blocks process creation from PsExec and WMI commands", owner: Endpoint engineering, d3fend: [D3-ACH], sources: [msft_2026_gentlemen]}
 actors: [gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [msft_2026_gentlemen, checkpoint_2026_gentlemen_dfir, securelist_2026_gentlemen, acronis_2026_gentlemen, unit42_2026_gentlemen]
 validation:
   state: syntax_checked

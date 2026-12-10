@@ -1,0 +1,47 @@
+id: technology
+name: Technology and SaaS
+updated: 2026-12-10
+summary: >
+  Software vendors, IT and managed service providers, SaaS and cloud platforms, and telecommunications. They hold
+  source code and signing keys, and their access into customer environments makes one intrusion a path to many
+  more.
+subsectors:
+  - {id: software, name: Software vendors}
+  - {id: it_msp, name: IT and managed service providers}
+  - {id: saas_cloud, name: SaaS and cloud platforms}
+  - {id: telecom, name: Telecommunications}
+crown_jewels:
+  - Source code, build systems and code signing keys
+  - Access into customer tenants, remote management tools and support channels
+  - Customer data held in the platform
+  - Cloud and identity administrator accounts
+  - Product roadmaps and unreleased features
+common_platforms:
+  - Microsoft Entra ID, Okta and Google Workspace for identity
+  - GitHub, GitLab and CI/CD pipelines
+  - AWS, Azure and Google Cloud
+  - Remote monitoring and management tools and support portals
+  - Salesforce and other SaaS CRM
+actors:
+  - actor: storm_0940
+    relevance: high
+    why: >
+      Software and IT vendors are Storm-0940's main route in. Microsoft ties it to a supply chain compromise through
+      ConnectWise that reached more than 2,250 customer tenants, and Wiz saw an overlapping actor target multiple
+      IT and software vendors throughout October 2026.
+  - actor: helix
+    relevance: medium
+    why: >
+      Google saw Helix's parent cluster turn toward large technology organizations in June 2026, apparently for
+      intellectual property and source code, and tagged 20 of 72 of its lure domains as technology. GuidePoint
+      counts 5 of 83 targeted organizations in technology.
+  - actor: gentlemen
+    relevance: medium
+    why: >
+      Acronis ranks technology second among The Gentlemen's most targeted sectors, and Kaspersky names IT services
+      among the industries hit. Victims are picked by exposed FortiGate devices rather than by sector.
+  - actor: qilin
+    relevance: medium
+    why: >
+      HC3 ranked technology fifth on Qilin's leak site in June 2024 at 8 percent, and Trend Micro lists it among the
+      hardest hit sectors in 2025.

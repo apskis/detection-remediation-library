@@ -38,7 +38,7 @@ remediate:
     - {action: "Allow these tools only on named hosts with application control", owner: Endpoint engineering, d3fend: [D3-EAL]}
     - {action: "Restrict outbound access from servers to approved destinations", owner: Network engineering, d3fend: [D3-OTF]}
 actors: [qilin, gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [talos_2025_qilin, msft_2026_storm2570, trend_2025_agenda_linux_on_windows, sophos_2026_ungentlemanly, groupib_2026_hastalamuerte, trend_2025_gentlemen]
 validation:
   state: syntax_checked

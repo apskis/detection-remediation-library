@@ -42,7 +42,7 @@ remediate:
     - {action: "Restrict SMB and admin shares between workstations with host firewall rules; allow them only from management hosts", owner: Network engineering, d3fend: [D3-ITF]}
     - {action: "Use tiered admin accounts so a domain admin credential is never typed on a workstation", owner: Identity engineering, d3fend: [D3-UAP]}
 actors: [qilin, gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [groupib_2024_qilin_revisited, talos_2025_qilin, msft_2026_storm2570, acronis_2026_qilin, checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen]
 validation:
   state: syntax_checked

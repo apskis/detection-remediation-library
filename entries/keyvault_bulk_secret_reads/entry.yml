@@ -2,7 +2,7 @@ id: keyvault_bulk_secret_reads
 title: One identity reads many Key Vault secrets in a short window (Azure)
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   With privileged cloud access the actor reads secrets in bulk from several Azure Key Vaults, gaining credentials for
   other systems. Microsoft reports bulk secret reads from Key Vaults in Storm-0940 intrusions.
@@ -40,7 +40,7 @@ remediate:
     - {action: "Restrict vault network access with the Key Vault firewall or private endpoints", owner: Cloud platform, d3fend: [D3-NRAM]}
     - {action: "Turn on Key Vault AuditEvent logging for every vault and send it to the SIEM", owner: Cloud platform, sources: [ms_keyvault_logging]}
 actors: [storm_0940]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [msft_2026_storm0940_artex, ms_keyvault_logging]
 validation:
   state: syntax_checked

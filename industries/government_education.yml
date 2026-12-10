@@ -1,0 +1,42 @@
+id: government_education
+name: Government and education
+updated: 2026-12-10
+summary: >
+  National, state and local government, and schools, colleges and universities. They run large, open networks on
+  tight budgets, hold citizen and student records, and deliver services that cannot wait, which ransomware crews use
+  as leverage.
+subsectors:
+  - {id: national_government, name: National government}
+  - {id: state_local_government, name: State and local government}
+  - {id: k12, name: K-12 education}
+  - {id: higher_education, name: Higher education}
+crown_jewels:
+  - Citizen, student and staff records
+  - Court, tax and benefits systems
+  - University research data and grant information
+  - Email and document stores of officials
+  - The systems that keep public services running
+common_platforms:
+  - Microsoft 365 and Google Workspace
+  - Windows Active Directory domains
+  - VPN and firewall appliances
+  - Student information and learning management systems
+  - VMware ESXi for on premises servers
+actors:
+  - actor: qilin
+    relevance: medium
+    why: >
+      HC3 lists education among Qilin's targets and counted government at 4 percent of leak site victims in June
+      2024; Cisco Talos puts education at about 5 percent of 2025 cases. Trend Micro notes its willingness to hit
+      public sector entities.
+  - actor: gentlemen
+    relevance: medium
+    why: >
+      Microsoft names education among the sectors The Gentlemen hit, and Acronis lists education and government in
+      its secondary tier of victims. No source says which level of government or education.
+  - actor: storm_0940
+    relevance: medium
+    why: >
+      Microsoft names government among Storm-0940's targets, without saying national or local. No source names
+      education. A state backed actor with a supply chain route into Microsoft 365 tenants is a risk to any
+      government body that shares those vendors.

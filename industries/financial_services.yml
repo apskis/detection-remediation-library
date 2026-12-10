@@ -1,0 +1,48 @@
+id: financial_services
+name: Financial services
+updated: 2026-12-10
+summary: >
+  Banks, insurers, investment and asset managers, private equity and venture capital, and fintech and payments
+  firms. They hold money movement, deal and client data that is worth extorting, run heavily on cloud identity and
+  SaaS, and answer to regulators that set short breach reporting clocks.
+subsectors:
+  - {id: banking, name: Banking}
+  - {id: insurance, name: Insurance}
+  - {id: investment, name: Investment and asset management, note: "Includes hedge funds, private equity and venture capital."}
+  - {id: fintech, name: Fintech and payments}
+crown_jewels:
+  - Client and account data, including identity documents
+  - Deal pipelines, investment memos and portfolio data
+  - Payment and wire instructions
+  - Trading, pricing and research data
+  - Regulatory filings and correspondence
+common_platforms:
+  - Microsoft 365 (SharePoint, OneDrive, Exchange, Teams)
+  - Microsoft Entra ID and Okta for identity
+  - Salesforce and other SaaS CRM
+  - Virtual data rooms and document management systems
+  - Windows Active Directory, VPNs and VMware ESXi in back offices
+actors:
+  - actor: helix
+    relevance: high
+    why: >
+      Finance is the sector Helix's parent cluster hits hardest. GuidePoint counts 40 percent of 83 targeted
+      organizations as hedge funds, venture capital, private equity, asset management or other financial firms, and
+      Google saw the target profile narrow to financial and legal firms by July 2026. The help desk vishing and
+      SaaS data theft playbook fits how these firms run.
+  - actor: qilin
+    relevance: medium
+    why: >
+      HC3 ranked financial services third on Qilin's leak site in June 2024 at 14 percent, and Trend Micro lists it
+      among the hardest hit sectors in 2025. Cisco Talos puts finance at about 5 percent of 2025 cases.
+  - actor: gentlemen
+    relevance: medium
+    why: >
+      Trend Micro lists insurance fourth among The Gentlemen's sectors in 2025, and Microsoft, Kaspersky and Acronis
+      name financial organizations among victims in 2026, in a secondary tier behind manufacturing and technology.
+  - actor: storm_0940
+    relevance: medium
+    why: >
+      Microsoft names financial services among the industries Storm-0940 targeted in its 2026 campaign, without a
+      subsector. Its route in through trusted software vendors applies to any financial firm whose vendors hold
+      access to its Microsoft 365 tenant.

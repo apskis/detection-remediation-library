@@ -36,7 +36,7 @@ remediate:
     - {action: "Allow only approved remote access tools with application control, and block the rest by signer", owner: Endpoint engineering, d3fend: [D3-EAL]}
     - {action: "Block the cloud relay domains of unapproved remote access tools at the proxy", owner: Network engineering, d3fend: [D3-OTF]}
 actors: [qilin, gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [talos_2025_qilin, trend_2025_agenda_linux_on_windows, msft_2026_storm2570, checkpoint_2026_gentlemen_dfir, sophos_2026_ungentlemanly]
 validation:
   state: syntax_checked

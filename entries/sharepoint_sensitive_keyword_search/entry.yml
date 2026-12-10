@@ -2,7 +2,7 @@ id: sharepoint_sensitive_keyword_search
 title: SharePoint searches for sensitive keywords such as "confidential" or "SSN"
 status: experimental
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-10
 behavior: >
   Before exfiltration the actor uses internal search to find valuable content, with strings such as "confidential" and "SSN".
 discriminator: >
@@ -32,7 +32,7 @@ remediate:
   harden:
     - {action: "Review which sites expose regulated data to organization wide search and restrict them", owner: Data governance, d3fend: [D3-UAP, D3-DI]}
 actors: [helix]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [gtig_2026_blackfile, unit42_2026_blackfile, crowdstrike_2026_cordial_spider, ms_purview_audit_search, helix_case_study]
 validation:
   state: syntax_checked

@@ -39,7 +39,7 @@ remediate:
     - {action: "Keep the Veeam server out of the production domain or in a separate management tier, and use accounts stored in Veeam only for backup", owner: Backup operations, d3fend: [D3-UAP], sources: [groupib_2026_hastalamuerte]}
     - {action: "Keep immutable or offline backup copies that Veeam credentials alone cannot delete", owner: Backup operations, sources: [sophos_2026_ungentlemanly, unit42_2026_gentlemen]}
 actors: [gentlemen]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [groupib_2026_hastalamuerte]
 validation:
   state: syntax_checked

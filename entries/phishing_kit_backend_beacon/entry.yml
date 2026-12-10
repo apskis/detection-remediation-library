@@ -2,7 +2,7 @@ id: phishing_kit_backend_beacon
 title: Browser polling a live relay phishing kit backend
 status: experimental
 created: 2026-12-03
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   While the victim sits on the phishing page, a small script posts a JSON heartbeat to one PHP file every few seconds
   and checks for an operator redirect, so the operator can steer the page in step with the caller. Captured values are
@@ -37,7 +37,7 @@ remediate:
     - {action: "Enforce phishing resistant MFA so a relayed sign in fails at the origin check", owner: Identity engineering, d3fend: [D3-MFA], sources: [gtig_2026_unc6671]}
     - {action: "Block newly registered domains at the proxy for categories outside business need", owner: Network security, d3fend: [D3-DNRA]}
 actors: [helix, vortex]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [push_2026_phishing_panel, guidepoint_2026_falcon, okta_2026_kits_adapt, okta_2026_work_panel, helix_case_study, unit42_2026_dialing_for_data]
 validation:
   state: syntax_checked

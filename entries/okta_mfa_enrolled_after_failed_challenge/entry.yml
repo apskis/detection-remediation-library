@@ -2,7 +2,7 @@ id: okta_mfa_enrolled_after_failed_challenge
 title: New MFA factor enrolled minutes after a failed or denied MFA challenge (Okta)
 status: experimental
 created: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-10
 behavior: >
   During a live vishing call the operator replays the victim's credentials, the MFA challenge stumbles
   (wrong code, denied push, timeout), and once it succeeds the operator immediately enrolls a factor it controls.
@@ -36,7 +36,7 @@ remediate:
     - {action: "Require new factor enrollment to come from a managed device or a trusted network", owner: Identity engineering, d3fend: [D3-ACH]}
     - {action: "Help desk calls back the number on record before helping with any MFA or passkey enrollment", owner: Help desk, d3fend: [D3-AA], sources: [hhs_hc3_2024_help_desk]}
 actors: [helix]
-industries: [life_sciences]
+industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [gtig_2026_blackfile, crowdstrike_2026_cordial_spider, helix_case_study]
 validation:
   state: syntax_checked
