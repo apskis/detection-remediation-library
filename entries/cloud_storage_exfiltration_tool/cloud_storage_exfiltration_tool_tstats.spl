@@ -1,8 +1,10 @@
 | tstats summariesonly=true count min(_time) as first_seen max(_time) as last_seen from datamodel=Endpoint.Processes
-    where (Processes.process_name="rclone.exe" OR Processes.process_name="s5cmd.exe" OR Processes.process_name="duck.exe" OR Processes.process_name="WinSCP.exe" OR Processes.process_name="WinSCP.com")
-    (Processes.process="* copy *" OR Processes.process="* sync *" OR Processes.process="* cp *" OR Processes.process="* --upload*" OR Processes.process="* put *" OR Processes.process="*/command*")
+    where ((Processes.process_name="rclone.exe" OR Processes.process_name="s5cmd.exe" OR Processes.process_name="duck.exe" OR Processes.process_name="WinSCP.exe" OR Processes.process_name="WinSCP.com" OR Processes.process_name="restic.exe" OR Processes.process_name="mc.exe")
+    (Processes.process="* copy *" OR Processes.process="* sync *" OR Processes.process="* cp *" OR Processes.process="* --upload*" OR Processes.process="* put *" OR Processes.process="*/command*" OR Processes.process="* backup *"))
+    OR (Processes.process="* copy *" (Processes.process="*--include-from*" OR Processes.process="*--filter-from*" OR Processes.process="*--multi-thread-streams*" OR Processes.process="*--max-age*"))
     by Processes.dest Processes.user Processes.parent_process_name Processes.process_name Processes.process
 | rename Processes.* as *
+| eval process_name=if(match(process, "(?i)--(include-from|filter-from|multi-thread-streams|max-age)") AND NOT match(process_name, "(?i)^rclone\.exe$"), process_name." (rclone arguments)", process_name)
 | eval tool=lower(process_name)
 | rex field=process "(?i)(?<destination>(s3|b2|https?|sftp|scp)://\S+|[\w\-]+:[\w\-/\.]+\s*$)"
 | stats sum(count) as count min(first_seen) as first_seen max(last_seen) as last_seen values(destination) as destinations values(process) as commands values(parent_process_name) as parents values(user) as users by dest tool

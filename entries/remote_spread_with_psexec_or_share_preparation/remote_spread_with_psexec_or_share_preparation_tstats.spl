@@ -2,12 +2,15 @@
     where (Processes.process="*-accepteula*" Processes.process="* -c *" Processes.process="* -f *" (Processes.process="*--password*" OR Processes.process="*--spread*"))
     OR (Processes.process_name="net.exe" Processes.process="*/grant:everyone,full*")
     OR (Processes.process_name="fsutil.exe" Processes.process="*SymlinkEvaluation*")
+    OR (Processes.process_name="reg.exe" (Processes.process="*NullSessionShares*" OR Processes.process="*EveryoneIncludesAnonymous*" OR (Processes.process="*RestrictAnonymous*" Processes.process="*/d 0*")))
+    OR (Processes.process_name="icacls.exe" Processes.process="*ANONYMOUS LOGON*")
     by Processes.dest Processes.user Processes.process_name Processes.process
 | rename Processes.* as *
-| where match(process, "(?i)--(password|spread)") OR match(process, "(?i) share .*/grant:everyone,full") OR match(process, "(?i)SymlinkEvaluation.*R2[RL]:1")
+| where match(process, "(?i)--(password|spread)") OR match(process, "(?i) share .*/grant:everyone,full") OR match(process, "(?i)SymlinkEvaluation.*R2[RL]:1") OR match(process, "(?i)NullSessionShares|EveryoneIncludesAnonymous|RestrictAnonymous|ANONYMOUS LOGON")
 | eval action=case(
     match(process, "(?i)--(password|spread)"), "encryptor spread through PsExec",
     match(process, "(?i)/grant:everyone,full"), "drive shared to Everyone",
+    match(process, "(?i)NullSessionShares|EveryoneIncludesAnonymous|RestrictAnonymous|ANONYMOUS LOGON"), "anonymous share access enabled",
     true(), "remote symlink evaluation enabled")
 | rex field=process max_match=20 "\\\\\\\\(?<target_host>[^\\\\\s]+)"
 | stats sum(count) as count min(first_seen) as first_seen values(action) as actions values(target_host) as targets values(process) as commands values(user) as users by dest

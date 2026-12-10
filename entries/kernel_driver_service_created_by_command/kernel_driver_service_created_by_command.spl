@@ -1,6 +1,6 @@
-`drl_edr_process` ((process_name="sc.exe" process="*create*" process="*type=*" process="*kernel*") OR process IN ("*rwdrv.sys*", "*hlpdrv.sys*", "*eskle.sys*", "*TPwSav.sys*", "*dark.sys*"))
+`drl_edr_process` ((process_name="sc.exe" process="*create*" process="*type=*" process="*kernel*") OR process IN ("*rwdrv.sys*", "*hlpdrv.sys*", "*eskle.sys*", "*TPwSav.sys*", "*dark.sys*", "*ThrottleBlood.sys*", "*nseckrnl.sys*", "*GameDriverX64.sys*", "*stpm_old.sys*", "*stpm_new.sys*", "*dmx.sys*", "*G11.sys*", "*googleApiUtil64.sys*", "*havoc.sys*", "*xkpsm.sys*", "*nogbc.sys*", "*viragt64.sys*", "*wamsdk.sys*", "*biontdrv*", "*wsftprm.sys*", "*ProcessMonitorDriver.sys*", "*STProcessMonitorNew_clone*", "*PhantomKiller_clone*"))
 | rex field=process "(?i)(?<driver_file>[\w\-]+\.sys)"
-| eval reason=if(match(process, "(?i)(rwdrv|hlpdrv|eskle|TPwSav|dark)\.sys"), "driver named in Qilin reporting", "kernel service created with sc")
+| eval reason=if(match(process, "(?i)(rwdrv|hlpdrv|eskle|TPwSav|dark|ThrottleBlood|nseckrnl|GameDriverX64|stpm_old|stpm_new|dmx|G11|googleApiUtil64|havoc|xkpsm|nogbc|viragt64|wamsdk|biontdrv\w*|wsftprm|ProcessMonitorDriver|STProcessMonitorNew_clone\w*|PhantomKiller_clone\w*)\.sys"), "driver named in ransomware reporting", "kernel service created with sc")
 | stats count min(_time) as first_seen values(reason) as reasons values(driver_file) as drivers values(process) as commands values(parent_process_name) as parents values(user) as users by dest
 | convert ctime(first_seen)
 | table first_seen dest reasons drivers users parents commands count

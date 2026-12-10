@@ -1,0 +1,48 @@
+id: gpo_or_netlogon_used_to_deploy_executable
+title: Group Policy or the NETLOGON share used to push an executable to every domain computer
+status: experimental
+created: 2026-12-10
+updated: 2026-12-10
+behavior: >
+  Run on a domain controller with --gpo, The Gentlemen locker copies itself into NETLOGON, creates and links a new
+  GPO commented "System Update", writes a Group Policy Preferences immediate scheduled task named SystemUpdate that
+  runs as SYSTEM, and forces a policy refresh on every computer with no random delay. Affiliates also run the
+  encryptor straight from \\<domain>\NETLOGON with its password argument.
+discriminator: >
+  New-GPO or New-GPLink run from a command line, Invoke-GPUpdate with -RandomDelayInMinutes 0, a command that writes
+  deploy_gpo.ps1 or a ScheduledTasks.xml preference file, or an executable started from a NETLOGON or SYSVOL path.
+  Administrators build GPOs in the management console and logon scripts rarely start unsigned executables.
+attack: [T1484.001, T1570, T1053.005]
+log_sources:
+  - platform: Domain controllers and endpoints (EDR or Sysmon)
+    log: Process creation
+    events: ["New-GPO / New-GPLink", "Invoke-GPUpdate -RandomDelayInMinutes 0 -Force", "\\\\<domain>\\NETLOGON\\<name>.exe --password"]
+    note: Directory service change auditing (event 5136 on gPCMachineExtensionNames) and file auditing on SYSVOL catch the same change when it is made through the console or an API.
+detect:
+  d3fend: [D3-PSA, D3-SJA]
+  sigma: [gpo_or_netlogon_used_to_deploy_executable.yml]
+  spl:
+    - {name: "DRL: GPO or NETLOGON used to deploy an executable", file: gpo_or_netlogon_used_to_deploy_executable.spl, schedule: "*/10 * * * *", earliest: "-20m", tstats: gpo_or_netlogon_used_to_deploy_executable_tstats.spl, tstats_note: "Runs as is on EDR or Sysmon data mapped to CIM Endpoint.Processes with the full command line in Processes.process and the image path in Processes.process_path. PowerShell run from inside the locker does not always show its script text on the command line; add script block logging (4104) for New-GPO and Invoke-GPUpdate."}
+  tuning:
+    - Add the executables your logon scripts legitimately start from NETLOGON (inventory agents, BGInfo) to a NOT process_name clause.
+    - Any match on a domain controller outside a change window deserves a call to the person who owns Group Policy.
+  false_positives:
+    - Group Policy administrators who script GPO creation in PowerShell.
+    - Legacy logon scripts that launch tools from NETLOGON.
+  triage:
+    - On a domain controller, list GPOs created or changed in the last day (Get-GPO -All | Sort ModificationTime) and read any ScheduledTasks.xml under their Machine\Preferences folder.
+    - Hash every executable in NETLOGON and SYSVOL and compare with your known set.
+    - If a GPO is malicious, unlink it at once; computers that have not refreshed yet will then not run it.
+remediate:
+  contain:
+    - {action: "Unlink and delete the malicious GPO, remove the executable from NETLOGON and SYSVOL, and isolate the domain controller that ran the command", owner: Incident response, d3fend: [D3-NI, D3-FEV]}
+    - {action: "Reset the domain admin account that created the GPO and the KRBTGT account twice", owner: Identity operations, d3fend: [D3-CRO]}
+  harden:
+    - {action: "Alert on new GPOs, GPO links and writes to NETLOGON and SYSVOL through directory service and file auditing on domain controllers", owner: Security engineering, sources: [trend_2025_gentlemen]}
+    - {action: "Limit who can create and link GPOs to a small tier 0 group that signs in only from privileged access workstations", owner: Identity engineering, d3fend: [D3-UAP]}
+actors: [gentlemen]
+industries: [life_sciences]
+sources: [checkpoint_2026_gentlemen_dfir, securelist_2026_gentlemen, trend_2025_gentlemen, groupib_2026_hastalamuerte, sophos_2026_ungentlemanly]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

@@ -50,3 +50,9 @@ actors:
       Unit 42 reports that this cluster mainly targets healthcare, pharmaceutical and other medical organizations. It
       uses the same help desk vishing, relay phishing and Microsoft 365 data theft playbook as Helix, against the
       identity and SaaS stack the sector runs.
+  - actor: gentlemen
+    relevance: high
+    why: >
+      One of the most active ransomware services of 2026, with healthcare among its top three sectors. Victims are
+      picked by exposed FortiGate devices rather than by sector, so any organization running FortiGate VPNs, Veeam and
+      a flat Windows domain is in range.

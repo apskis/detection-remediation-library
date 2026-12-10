@@ -69,3 +69,41 @@ detection:
 falsepositives:
   - File server administration where a share to Everyone is intended
 level: high
+---
+title: Shares Opened to Anonymous Users From the Command Line
+id: 90e4f0e9-3190-4337-9d25-f6db88472f09
+status: experimental
+description: >
+  A command added a share to NullSessionShares, set EveryoneIncludesAnonymous or RestrictAnonymous to allow anonymous
+  access, or granted ANONYMOUS LOGON full control of a folder. The Gentlemen locker's spread mode does all of these so
+  targets can pull the encryptor without credentials.
+references:
+  - https://research.checkpoint.com/2026/dfir-report-the-gentlemen/
+  - https://www.microsoft.com/en-us/security/blog/2026/05/28/the-gentlemen-ransomware-dissecting-a-self-propagating-go-encryptor/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-10
+tags:
+  - attack.lateral-movement
+  - attack.t1570
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_reg:
+    Image|endswith: '\reg.exe'
+    CommandLine|contains:
+      - 'NullSessionShares'
+      - 'EveryoneIncludesAnonymous'
+  selection_restrict:
+    Image|endswith: '\reg.exe'
+    CommandLine|contains|all:
+      - 'RestrictAnonymous'
+      - '/d 0'
+  selection_icacls:
+    Image|endswith: '\icacls.exe'
+    CommandLine|contains: 'ANONYMOUS LOGON'
+  condition: 1 of selection_*
+falsepositives:
+  - Legacy systems that still need anonymous share access (should be retired)
+level: high

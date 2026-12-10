@@ -1,0 +1,15 @@
+| tstats summariesonly=true count min(_time) as first_seen from datamodel=Endpoint.Processes
+    where Processes.process="*New-GPO *" OR Processes.process="*New-GPLink*" OR (Processes.process="*Invoke-GPUpdate*" Processes.process="*-RandomDelayInMinutes 0*") OR Processes.process="*deploy_gpo.ps1*" OR Processes.process="*ScheduledTasks.xml*"
+    OR ((Processes.process_path="*\\NETLOGON\\*" OR Processes.process_path="*\\SYSVOL\\*") Processes.process_path="*.exe")
+    OR (Processes.process="*\\NETLOGON\\*.exe*" (Processes.process="*--password*" OR Processes.process="*--spread*" OR Processes.process="*--gpo*"))
+    by Processes.dest Processes.user Processes.parent_process_name Processes.process_path Processes.process
+| rename Processes.* as *
+| eval action=case(
+    match(process, "(?i)--(password|spread|gpo)"), "encryptor arguments on a NETLOGON or GPO command",
+    match(process, "(?i)deploy_gpo\.ps1|ScheduledTasks\.xml"), "GPO scheduled task file written",
+    match(process, "(?i)New-GPO |New-GPLink"), "GPO created or linked from the command line",
+    match(process, "(?i)Invoke-GPUpdate"), "policy refresh forced with no delay",
+    true(), "executable started from NETLOGON or SYSVOL")
+| stats sum(count) as count min(first_seen) as first_seen values(process_path) as images values(process) as commands values(parent_process_name) as parents values(user) as users dc(dest) as hosts values(dest) as dest by action
+| convert ctime(first_seen)
+| table first_seen action hosts dest users parents images commands count

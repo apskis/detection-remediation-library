@@ -1,0 +1,87 @@
+title: Microsoft Defender Protection Turned Off or Excluded From the Command Line
+id: 36e6fc9c-6d85-4f4d-8b52-846dd78e194a
+status: experimental
+description: >
+  A command line turned off a Defender protection setting, added a Defender exclusion, or wrote a Defender policy value
+  that disables protection. The Gentlemen locker turns off real time monitoring and excludes itself and C:\ before it
+  encrypts.
+references:
+  - https://research.checkpoint.com/2026/dfir-report-the-gentlemen/
+  - https://www.microsoft.com/en-us/security/blog/2026/05/28/the-gentlemen-ransomware-dissecting-a-self-propagating-go-encryptor/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-10
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_set:
+    CommandLine|contains: 'Set-MpPreference'
+  selection_set_values:
+    CommandLine|contains:
+      - 'DisableRealtimeMonitoring'
+      - 'DisableBehaviorMonitoring'
+      - 'DisableIOAVProtection'
+      - 'DisableScriptScanning'
+      - 'DisableBlockAtFirstSeen'
+      - 'EnableControlledFolderAccess Disabled'
+  selection_exclusion:
+    CommandLine|contains|all:
+      - 'Add-MpPreference'
+      - '-Exclusion'
+  selection_reg:
+    Image|endswith: '\reg.exe'
+    CommandLine|contains: 'Windows Defender'
+  selection_reg_values:
+    CommandLine|contains:
+      - 'DisableAntiSpyware'
+      - 'DisableRealtimeMonitoring'
+      - 'DisableBehaviorMonitoring'
+      - 'DisableOnAccessProtection'
+  condition: (selection_set and selection_set_values) or selection_exclusion or (selection_reg and selection_reg_values)
+falsepositives:
+  - Installers that add their own folder as an exclusion
+  - Lab machines where protection is turned off on purpose
+level: high
+---
+title: Windows Firewall Turned Off From the Command Line
+id: cc9cf607-6095-4d71-a922-ab33331ed927
+status: experimental
+description: >
+  A command line turned off a Windows firewall profile or disabled the firewall service. The Gentlemen locker does
+  this on every host it runs on.
+references:
+  - https://research.checkpoint.com/2026/dfir-report-the-gentlemen/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-10
+tags:
+  - attack.defense-impairment
+  - attack.t1686.003
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_netsh:
+    Image|endswith: '\netsh.exe'
+    CommandLine|contains|all:
+      - 'advfirewall'
+      - 'state off'
+  selection_ps:
+    CommandLine|contains|all:
+      - 'Set-NetFirewallProfile'
+      - '-Enabled False'
+  selection_sc:
+    Image|endswith: '\sc.exe'
+    CommandLine|contains: 'mpssvc'
+  selection_sc_action:
+    CommandLine|contains:
+      - 'disabled'
+      - ' stop '
+  condition: selection_netsh or selection_ps or (selection_sc and selection_sc_action)
+falsepositives:
+  - Troubleshooting on a single host by an administrator
+level: high

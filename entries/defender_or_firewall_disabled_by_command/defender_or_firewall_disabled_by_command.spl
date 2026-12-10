@@ -1,0 +1,15 @@
+`drl_edr_process` ((process="*Set-MpPreference*" (process="*DisableRealtimeMonitoring*" OR process="*DisableBehaviorMonitoring*" OR process="*DisableIOAVProtection*" OR process="*DisableScriptScanning*" OR process="*DisableBlockAtFirstSeen*" OR process="*EnableControlledFolderAccess Disabled*"))
+    OR (process="*Add-MpPreference*" process="*-Exclusion*")
+    OR (process_name="reg.exe" process="*Windows Defender*" (process="*DisableAntiSpyware*" OR process="*DisableRealtimeMonitoring*" OR process="*DisableBehaviorMonitoring*" OR process="*DisableOnAccessProtection*"))
+    OR (process_name="netsh.exe" process="*advfirewall*" process="*state off*")
+    OR (process="*Set-NetFirewallProfile*" process="*-Enabled False*")
+    OR (process_name="sc.exe" process="*mpssvc*" (process="*disabled*" OR process="* stop *")))
+| eval action=case(
+    match(process, "(?i)Add-MpPreference"), "Defender exclusion added",
+    match(process, "(?i)Set-MpPreference|Windows Defender"), "Defender protection turned off",
+    true(), "Windows firewall turned off")
+| bin _time span=10m
+| eventstats dc(dest) as hosts_in_window by _time action
+| stats count min(_time) as first_seen values(action) as actions max(hosts_in_window) as hosts_in_window values(process) as commands values(parent_process_name) as parents values(user) as users by dest
+| convert ctime(first_seen)
+| table first_seen dest actions hosts_in_window users parents commands count

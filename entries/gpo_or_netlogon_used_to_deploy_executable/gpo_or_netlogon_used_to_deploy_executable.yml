@@ -1,0 +1,71 @@
+title: Group Policy Object Created, Linked or Forced From the Command Line
+id: 8d8a8f94-d143-4f33-b57a-89ff213b4175
+status: experimental
+description: >
+  A command line created or linked a GPO, forced a policy refresh with no random delay, or wrote a Group Policy
+  Preferences scheduled task file. The Gentlemen locker's --gpo mode does all of these from a domain controller to run
+  itself on every domain computer.
+references:
+  - https://research.checkpoint.com/2026/dfir-report-the-gentlemen/
+  - https://securelist.com/the-gentlemen-raas/120447/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-10
+tags:
+  - attack.defense-impairment
+  - attack.privilege-escalation
+  - attack.t1484.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_gpo:
+    CommandLine|contains:
+      - 'New-GPO '
+      - 'New-GPLink'
+      - 'deploy_gpo.ps1'
+      - 'ScheduledTasks.xml'
+  selection_refresh:
+    CommandLine|contains|all:
+      - 'Invoke-GPUpdate'
+      - '-RandomDelayInMinutes 0'
+  condition: 1 of selection_*
+falsepositives:
+  - Group Policy administrators who script GPO changes in PowerShell
+level: high
+---
+title: Executable Started From NETLOGON or SYSVOL
+id: 56d84ccb-6434-4c65-a5dd-a5b0cef832e6
+status: experimental
+description: >
+  An executable ran from a NETLOGON or SYSVOL path, or a command line ran one from NETLOGON with encryptor style
+  arguments. The Gentlemen affiliates copy the encryptor to NETLOGON and run it on every host from there.
+references:
+  - https://www.trendmicro.com/en_us/research/25/i/unmasking-the-gentlemen-ransomware.html
+  - https://www.group-ib.com/blog/hastalamuerte-gentlemen-raas-ttps/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-10
+tags:
+  - attack.lateral-movement
+  - attack.t1570
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    Image|contains:
+      - '\NETLOGON\'
+      - '\SYSVOL\'
+    Image|endswith: '.exe'
+  selection_cmd:
+    CommandLine|contains: '\NETLOGON\'
+  selection_cmd_args:
+    CommandLine|contains:
+      - '--password'
+      - '--spread'
+      - '--gpo'
+  condition: selection_image or (selection_cmd and selection_cmd_args)
+falsepositives:
+  - Logon scripts that start inventory or wallpaper tools from NETLOGON
+level: high

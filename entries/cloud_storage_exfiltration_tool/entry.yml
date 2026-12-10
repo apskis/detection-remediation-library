@@ -2,19 +2,22 @@ id: cloud_storage_exfiltration_tool
 title: Bulk transfer tool started that can upload to cloud storage
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   Before encrypting, Qilin affiliates copy data out with tools built for cloud storage: Cyberduck uploading to
   Backblaze in multipart chunks (Talos), and s5cmd to S3 with a credentials file and Rclone (Microsoft). Trend saw
-  WinSCP used to move the Linux encryptor.
+  WinSCP used to move the Linux encryptor. The Gentlemen affiliates use Rclone most (5 of 15 Sophos incidents), often
+  renamed (avastrclone.exe) and filtered by file age, to Wasabi or an SFTP server, and also Restic, the MinIO client and
+  WinSCP.
 discriminator: >
-  Rclone, s5cmd or Cyberduck command line tools running on servers or workstations where nobody uses them, or any of
-  them with copy or sync arguments to an external remote.
-attack: [T1567.002]
+  Rclone, s5cmd, Cyberduck, WinSCP, Restic or MinIO client command line tools with copy, sync, put or backup
+  arguments, or any binary run with Rclone's copy filters (--include-from, --filter-from, --max-age,
+  --multi-thread-streams), which catches a renamed Rclone.
+attack: [T1567.002, T1048]
 log_sources:
   - platform: Windows endpoints (EDR or Sysmon)
     log: Process creation
-    events: ["rclone copy|sync", "s5cmd cp", "duck --upload (Cyberduck CLI)", "WinSCP /command put"]
+    events: ["rclone copy|sync", "s5cmd cp", "duck --upload (Cyberduck CLI)", "WinSCP /command put", "restic backup", "mc cp", "<renamed>.exe copy ... --include-from filter.txt --max-age 5y"]
 detect:
   d3fend: [D3-PSA, D3-EAL]
   sigma: [cloud_storage_exfiltration_tool.yml]
@@ -34,9 +37,9 @@ remediate:
   harden:
     - {action: "Allow these tools only on named hosts with application control", owner: Endpoint engineering, d3fend: [D3-EAL]}
     - {action: "Restrict outbound access from servers to approved destinations", owner: Network engineering, d3fend: [D3-OTF]}
-actors: [qilin]
+actors: [qilin, gentlemen]
 industries: [life_sciences]
-sources: [talos_2025_qilin, msft_2026_storm2570, trend_2025_agenda_linux_on_windows]
+sources: [talos_2025_qilin, msft_2026_storm2570, trend_2025_agenda_linux_on_windows, sophos_2026_ungentlemanly, groupib_2026_hastalamuerte, trend_2025_gentlemen]
 validation:
   state: syntax_checked
   notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

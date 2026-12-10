@@ -2,11 +2,12 @@ id: credential_caching_or_rdp_enabled_by_registry_command
 title: Registry changed from the command line to cache plaintext credentials or open RDP
 status: experimental
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 behavior: >
   Qilin affiliates set WDigest UseLogonCredential to 1 so Windows keeps plaintext passwords in memory for Mimikatz,
   set DisableRestrictedAdmin to 0 to allow pass the hash over RDP, and set fDenyTSConnections to 0 to turn RDP on
-  before moving laterally.
+  before moving laterally. The Gentlemen affiliates make the same Restricted Admin and fDenyTSConnections changes
+  and open the RDP firewall rule.
 discriminator: >
   reg.exe or PowerShell writing UseLogonCredential, DisableRestrictedAdmin or fDenyTSConnections. Group Policy sets
   these through its own engine, not through reg add on a command line.
@@ -36,9 +37,9 @@ remediate:
   harden:
     - {action: "Turn on LSA protection and Credential Guard so cleartext caching and LSASS reads fail", owner: Endpoint engineering, d3fend: [D3-PH]}
     - {action: "Allow RDP only from management hosts through host firewall policy", owner: Network engineering, d3fend: [D3-ITF]}
-actors: [qilin]
+actors: [qilin, gentlemen]
 industries: [life_sciences]
-sources: [talos_2025_qilin, talos_2026_qilin_japan]
+sources: [talos_2025_qilin, talos_2026_qilin_japan, trend_2025_gentlemen, sophos_2026_ungentlemanly, checkpoint_2026_gentlemen_dfir]
 validation:
   state: syntax_checked
   notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.

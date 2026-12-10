@@ -119,6 +119,31 @@ it mainly targets healthcare, pharmaceutical and other medical organizations. No
 | Residential proxies | T1090.002 | Gap (planned) | |
 | Extortion over Teams | T1534, T1657 | Remediation only | Response steps in `sharepoint_bulk_access_scripted_client` |
 
+### The Gentlemen
+
+Source: public reporting from Trend Micro, Group-IB, Check Point, Microsoft, ESET, Kaspersky, Unit 42, Sophos and
+Acronis. Healthcare is among the three most targeted sectors; no source names other life sciences subsectors. Victims
+are chosen by exposed FortiGate devices, so procedures vary by affiliate. No victims are named here.
+
+| Stage | ATT&CK | Coverage | Entry |
+| --- | --- | --- | --- |
+| FortiGate exploitation (CVE-2024-55591) | T1190 | Remediation only | Patch and hide FortiGate management |
+| VPN password guessing, no MFA | T1110.001, T1078, T1133 | Remediation only | MFA on every VPN, in the actor file |
+| Network and domain discovery | T1018, T1046, T1087.002, T1069.002 | Gap (planned) | |
+| Veeam credential theft | T1555 | Detected | `veeam_credential_database_queried` |
+| LSASS and DPAPI credential theft | T1003.001 | Gap (planned) | |
+| Remote access tools | T1219.002 | Detected | `remote_access_tool_not_on_allowlist` |
+| RDP and Restricted Admin turned on | T1112, T1021.001 | Detected | `credential_caching_or_rdp_enabled_by_registry_command` |
+| EDR killer drivers | T1685, T1068, T1543.003 | Detected | `kernel_driver_service_created_by_command` |
+| Defender and firewall turned off | T1685, T1686.003 | Detected | `defender_or_firewall_disabled_by_command` |
+| Locker spread through PsExec, WMI, tasks and services | T1021.002, T1570, T1569.002, T1047, T1021.006 | Detected | `remote_spread_with_psexec_or_share_preparation`, `gentlemen_locker_task_service_or_run_key` |
+| Locker pushed by GPO and NETLOGON | T1484.001, T1570 | Detected | `gpo_or_netlogon_used_to_deploy_executable` |
+| Locker persistence | T1053.005, T1547.001 | Detected | `gentlemen_locker_task_service_or_run_key` |
+| Data copied out with Rclone, Restic or WinSCP | T1567.002, T1048 | Detected | `cloud_storage_exfiltration_tool` |
+| Shadow copies deleted | T1490 | Detected | `shadow_copy_deletion_or_safe_mode_boot` |
+| Event logs cleared | T1685.005 | Detected | `windows_event_logs_cleared_by_command` |
+| ESXi encryption | T1486 | Gap (planned) | |
+
 ## Status
 
 Version 0.4.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
