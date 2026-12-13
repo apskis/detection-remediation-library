@@ -1,0 +1,163 @@
+{
+  "name": "Vortex: library coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Com affiliated data theft and extortion cluster that Unit 42 tracks as CL-CRI-1264, first identified in September 2026. Callers pose as internal IT support and send employees to relay phishing pages on subdomains made for each target, then register their own MFA device within minutes and pull Microsoft 365 mail, OneDrive and SharePoint data with Python scripts. Extortion follows through Microsoft Teams messages sent straight to employees. It stands out from the wider Com activity by mainly targeting healthcare, pharmaceutical and other medical organizations. It steals data without encrypting it. Library v0.7.1.",
+  "sorting": 3,
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1059.006",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "vortex: Collection and exfiltration (files). Entries: sharepoint_bulk_access_scripted_client",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "vortex: Persistence. Entries: mfa_method_removed_then_registered, mfa_registered_after_sign_in_from_new_ip",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1090.002",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "vortex: Defense evasion (network)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.005",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "vortex: Persistence. Entries: mfa_method_removed_then_registered, mfa_registered_after_sign_in_from_new_ip",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1114.002",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "vortex: Collection (mail)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1213.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "vortex: Collection and exfiltration (files). Entries: sharepoint_bulk_access_scripted_client",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1530",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "vortex: Collection and exfiltration (files). Entries: sharepoint_bulk_access_scripted_client",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1534",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "vortex: Extortion. Entries: sharepoint_bulk_access_scripted_client",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1557",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "vortex: Credential relay. Entries: org_named_lure_domain_lookup, phishing_kit_backend_beacon",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1566.004",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "vortex: Initial access. Entries: mfa_registered_after_sign_in_from_new_ip, org_named_lure_domain_lookup",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1657",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "vortex: Extortion. Entries: sharepoint_bulk_access_scripted_client",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1090",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1114",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1213",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1566",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#c62828",
+      "#f9a825",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 2
+  },
+  "legendItems": [
+    {
+      "label": "Detected by a library entry",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "Remediation only (no telemetry to detect)",
+      "color": "#f9a825"
+    },
+    {
+      "label": "Gap (planned)",
+      "color": "#c62828"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}

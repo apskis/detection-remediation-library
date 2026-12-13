@@ -48,7 +48,11 @@ python tools/build.py
 ## Coverage
 
 Each actor's procedures, the ATT&CK techniques they map to, and whether the library detects them. The Navigator
-layers in the download show the same thing in color.
+layers show the same thing in color. They are in the download and also in [`navigator/`](navigator/), so the
+Navigator can open one straight from GitHub:
+`https://mitre-attack.github.io/attack-navigator/#layerURL=` followed by the URL encoded raw link to the file at a
+release tag, for example `https://raw.githubusercontent.com/apskis/detection-remediation-library/v0.7.1/navigator/actor_qilin.json`.
+`build.py` writes that folder, and `validate.py` fails if it is out of date.
 
 ### Helix
 
@@ -182,7 +186,7 @@ vishing crew that later deploys ransomware, lists both.
 
 ## Status
 
-Version 0.7.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+Version 0.7.1. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
 documentation. **No search has been run against production data yet**, so each entry is marked `experimental` with
 validation state `syntax_checked`. Treat thresholds as starting points.
 

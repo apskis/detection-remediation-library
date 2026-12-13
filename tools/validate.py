@@ -221,6 +221,19 @@ def main():
             if eid in covered and aid not in e.get("actors", []):
                 err(f"{label}: procedure links entry '{eid}' but the entry does not list actor '{aid}'")
 
+    from build import navigator_layers
+    attack_version = json.load(open(ROOT / "data/attack_ids.json"))["attack_version"]
+    want = navigator_layers(lib, attack_version)
+    nav = ROOT / "navigator"
+    have = {p.name for p in nav.glob("*.json")} if nav.is_dir() else set()
+    for f in sorted(set(want) - have):
+        err(f"navigator/{f} is missing: run python tools/build.py")
+    for f in sorted(have - set(want)):
+        err(f"navigator/{f} has no actor or industry behind it: run python tools/build.py")
+    for f in sorted(set(want) & have):
+        if (nav / f).read_text() != want[f]:
+            err(f"navigator/{f} is out of date: run python tools/build.py")
+
     for w in warnings:
         print(f"WARN  {w}")
     for e in errors:

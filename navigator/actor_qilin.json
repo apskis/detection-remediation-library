@@ -1,0 +1,269 @@
+{
+  "name": "Qilin: library coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Ransomware as a service operating since 2022, first as Agenda. Affiliates keep most of each ransom and use double extortion: they steal data, then encrypt Windows, Linux and VMware ESXi systems. Access usually comes from valid VPN credentials without MFA or from exploited edge devices; affiliates then spread with PsExec and Group Policy, kill EDR with vulnerable drivers, clear logs and delete backups. Healthcare is a steady share of its victims, including the 2024 attack on the UK pathology provider Synnovis. Library v0.7.1.",
+  "sorting": 3,
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Credential access and lateral movement (registry). Entries: credential_caching_or_rdp_enabled_by_registry_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003.003",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "qilin: Credential access (domain database)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.001",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Credential access and lateral movement (registry). Entries: credential_caching_or_rdp_enabled_by_registry_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Lateral movement and execution (PsExec spread). Entries: remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1068",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Defense impairment (EDR killers). Entries: kernel_driver_service_created_by_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "qilin: Initial access (VPN credentials)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1112",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Credential access and lateral movement (registry). Entries: credential_caching_or_rdp_enabled_by_registry_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1133",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "qilin: Initial access (VPN credentials)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "qilin: Persistence (local admin accounts)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "qilin: Initial access (edge device exploitation)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1219.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Persistence (remote access tools). Entries: remote_access_tool_not_on_allowlist",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1484.001",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "qilin: Credential access (browser and backup credentials)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1486",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "qilin: Impact (ESXi encryption)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Impact (recovery inhibition). Entries: shadow_copy_deletion_or_safe_mode_boot",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1543.003",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Defense impairment (EDR killers). Entries: kernel_driver_service_created_by_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1555.003",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "qilin: Credential access (browser and backup credentials)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1567.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Exfiltration. Entries: cloud_storage_exfiltration_tool",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1569.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Lateral movement and execution (PsExec spread). Entries: remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1570",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Lateral movement and execution (PsExec spread). Entries: remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1675",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "qilin: Impact (ESXi encryption)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Defense impairment (EDR killers). Entries: kernel_driver_service_created_by_command",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1685.005",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Defense impairment (log clearing). Entries: windows_event_logs_cleared_by_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1688",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Impact (recovery inhibition). Entries: shadow_copy_deletion_or_safe_mode_boot",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1219",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1484",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1543",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1555",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1567",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1569",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#c62828",
+      "#f9a825",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 2
+  },
+  "legendItems": [
+    {
+      "label": "Detected by a library entry",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "Remediation only (no telemetry to detect)",
+      "color": "#f9a825"
+    },
+    {
+      "label": "Gap (planned)",
+      "color": "#c62828"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}
