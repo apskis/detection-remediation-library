@@ -1,6 +1,6 @@
 id: vortex
 name: Vortex
-updated: 2026-12-09
+updated: 2026-12-10
 summary: >
   Com affiliated data theft and extortion cluster that Unit 42 tracks as CL-CRI-1264, first identified in September
   2026. Callers pose as internal IT support and send employees to relay phishing pages on subdomains made for each
@@ -10,10 +10,20 @@ summary: >
   It steals data without encrypting it.
 motivation: financial
 attribution_confidence: low
+clusters: [com_vishing]
 
 aliases:
   - {name: CL-CRI-1264, type: cluster, tracked_by: Unit 42, relationship: "Unit 42's activity cluster; Vortex is its name for it", sources: [unit42_2026_dialing_for_data]}
   - {name: UNC6671, type: cluster, tracked_by: Google, relationship: "Unit 42 reports that Vortex overlaps with activity Google tracks as UNC6671; an overlap, not a match", sources: [unit42_2026_dialing_for_data, gtig_2026_unc6671]}
+
+related:
+  - actor: helix
+    type: overlaps
+    confidence: low
+    note: >
+      Unit 42 reports that Vortex overlaps with activity Google tracks as UNC6671, the cluster Google links to the
+      Helix brand. That is an overlap through a shared parent cluster, not a match between the two.
+    sources: [unit42_2026_dialing_for_data, gtig_2026_unc6671]
 
 industries:
   - industry: life_sciences

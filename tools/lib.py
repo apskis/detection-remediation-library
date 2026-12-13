@@ -22,6 +22,7 @@ def load_library():
         "entries": {},
         "actors": {},
         "industries": {},
+        "clusters": {c["id"]: c for c in load_yaml(ROOT / "clusters.yml")},
         "attack": json.load(open(ROOT / "data/attack_ids.json"))["techniques"],
         "attack_tactics": json.load(open(ROOT / "data/attack_ids.json"))["tactics"],
         "attack_technique_tactics": json.load(open(ROOT / "data/attack_ids.json"))["technique_tactics"],

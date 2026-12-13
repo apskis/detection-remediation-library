@@ -10,12 +10,22 @@ summary: >
   Windows, Linux and ESXi lockers exist. Healthcare is among the most targeted sectors.
 motivation: financial
 attribution_confidence: moderate
+clusters: [ransomware]
 
 aliases:
   - {name: GOLD SHERWOOD, type: cluster, tracked_by: Sophos, relationship: "Sophos CTU name for the group that operates The Gentlemen", sources: [sophos_gold_sherwood, sophos_2026_ungentlemanly]}
   - {name: Storm-2697, type: cluster, tracked_by: Microsoft, relationship: "Microsoft name for the operators who run the RaaS platform", sources: [msft_2026_gentlemen, unit42_2026_gentlemen]}
   - {name: ArmCorp, type: former_name, tracked_by: "Group-IB, Acronis", relationship: "The Qilin affiliate group before it split from Qilin over a commission dispute and launched The Gentlemen", sources: [groupib_2026_hastalamuerte, acronis_2026_gentlemen]}
   - {name: Phantom Mantis, type: cluster, tracked_by: PRODAFT, relationship: "Acronis and Unit 42 tie PRODAFT's name to ArmCorp and so to The Gentlemen; one news report applied it to Qilin, so treat the mapping with care", sources: [acronis_2026_gentlemen, unit42_2026_gentlemen, bleeping_2025_qilin_fortinet]}
+
+related:
+  - actor: qilin
+    type: split_from
+    confidence: moderate
+    note: >
+      Group-IB and Acronis report that the operators ran a Qilin affiliate group known as ArmCorp, then left over a
+      commission dispute and launched The Gentlemen. Much of the shared tradecraft predates the split.
+    sources: [groupib_2026_hastalamuerte, acronis_2026_gentlemen]
 
 industries:
   - industry: life_sciences

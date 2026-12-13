@@ -15,8 +15,9 @@ industries are views over those entries, so a detection is written once.
 | Layer | Where | What it holds |
 | --- | --- | --- |
 | Entry | `entries/<id>/` | The behavior, the discriminator, log sources, ATT&CK techniques, Sigma rules, SPL searches, D3FEND detect and remediate countermeasures, the owner of each action, sources, validation state |
-| Actor | `actors/<id>.yml` | Aliases across vendors, motivation, industries targeted (with evidence and date), and each observed procedure linked to the entries that cover it, or marked as a gap |
+| Actor | `actors/<id>.yml` | Aliases across vendors, motivation, clusters, reported relationships to other actors, industries targeted (with evidence and date), and each observed procedure linked to the entries that cover it, or marked as a gap |
 | Industry | `industries/<id>.yml` | Subsectors, crown jewels, common platforms, and the actors relevant to the sector |
+| Cluster | `clusters.yml` | Families of activity that group actors, such as ransomware as a service |
 | Sources | `sources.yml` | One register of public sources, cited by ID everywhere else |
 
 ## Download
@@ -161,6 +162,23 @@ actor file records the evidence for every link: **named target** (public reporti
 
 Vortex is reported only against healthcare and pharmaceutical organizations, and no source ties Helix to government
 or education. Most reporting names a sector without a subsector; those links apply to the whole sector.
+
+## Connections
+
+Actors connect in two ways, and the library keeps them apart.
+
+- **Shared detections** are computed, not recorded: two actors are linked by every entry both link from their
+  procedures. Shared tradecraft is not evidence of a relationship; most ransomware crews use PsExec and clear logs.
+- **Reported relationships** are recorded in an actor's `related` list, once per pair, with a type (`split_from`,
+  `rebrand_of`, `overlaps`, `shares_infrastructure`, `sells_access_to` or `affiliate_of`), a confidence and sources.
+
+| Actors | Relationship | Confidence |
+| --- | --- | --- |
+| The Gentlemen, Qilin | Split from: the operators were the Qilin affiliate group ArmCorp | Moderate |
+| Vortex, Helix | Overlaps, through the shared parent cluster UNC6671 | Low |
+
+Each actor also lists one or more `clusters` from `clusters.yml`. An actor that moves between families, such as a
+vishing crew that later deploys ransomware, lists both.
 
 ## Status
 

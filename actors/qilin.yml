@@ -9,6 +9,7 @@ summary: >
   the 2024 attack on the UK pathology provider Synnovis.
 motivation: financial
 attribution_confidence: moderate
+clusters: [ransomware]
 
 aliases:
   - {name: Agenda, type: former_name, tracked_by: "HC3, MITRE", relationship: "Name used at launch in 2022 before the Qilin rebrand", sources: [hc3_2024_qilin, mitre_s1242_qilin]}

@@ -179,7 +179,8 @@ def main():
     data = jsonable(strip_private({
         "version": ver, "attack_version": attack_version,
         "entries": list(lib["entries"].values()), "actors": list(lib["actors"].values()),
-        "industries": list(lib["industries"].values()), "sources": lib["sources"],
+        "industries": list(lib["industries"].values()), "clusters": list(lib["clusters"].values()),
+        "sources": lib["sources"],
     }))
     (stage / "library.json").write_text(json.dumps(data, indent=2))
 
