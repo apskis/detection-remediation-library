@@ -1,0 +1,345 @@
+{
+  "name": "The Gentlemen: library coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Ransomware as a service that appeared in mid 2025, run by a former Qilin affiliate group, and among the most active leak sites of 2026. Affiliates keep 90 percent of each ransom. Access usually comes through FortiGate firewalls, either by exploiting CVE-2024-55591 or by guessing VPN passwords where there is no MFA. Affiliates then use a kit of EDR killers built on vulnerable drivers, turn off Defender and the firewall, and steal data with Rclone. They spread a self propagating Go encryptor through PsExec, WMI, remote tasks and services, or a GPO from a domain controller. Windows, Linux and ESXi lockers exist. Healthcare is among the most targeted sectors. Library v0.7.1.",
+  "sorting": 3,
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "gentlemen: Credential access (LSASS and DPAPI)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1018",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "gentlemen: Discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.001",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (RDP). Entries: credential_caching_or_rdp_enabled_by_registry_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (locker spread). Entries: gentlemen_locker_task_service_or_run_key, remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021.006",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (locker spread). Entries: gentlemen_locker_task_service_or_run_key, remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1046",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "gentlemen: Discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1047",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (locker spread). Entries: gentlemen_locker_task_service_or_run_key, remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1048",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Exfiltration. Entries: cloud_storage_exfiltration_tool",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Persistence (locker). Entries: gentlemen_locker_task_service_or_run_key",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1068",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Defense impairment (EDR killers). Entries: kernel_driver_service_created_by_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1069.002",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "gentlemen: Discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "gentlemen: Initial access (VPN passwords)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1087.002",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "gentlemen: Discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "gentlemen: Initial access (VPN passwords)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1112",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (RDP). Entries: credential_caching_or_rdp_enabled_by_registry_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1133",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "gentlemen: Initial access (VPN passwords)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1190",
+      "score": 1,
+      "color": "#f9a825",
+      "comment": "gentlemen: Initial access (FortiGate exploitation)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1219.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Persistence (remote access tools). Entries: remote_access_tool_not_on_allowlist",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1484.001",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (Group Policy). Entries: gpo_or_netlogon_used_to_deploy_executable",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1486",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "gentlemen: Impact (ESXi)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Inhibit recovery. Entries: shadow_copy_deletion_or_safe_mode_boot",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1543.003",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Defense impairment (EDR killers). Entries: kernel_driver_service_created_by_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Persistence (locker). Entries: gentlemen_locker_task_service_or_run_key",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1555",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Credential access (backup credentials). Entries: veeam_credential_database_queried",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1567.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Exfiltration. Entries: cloud_storage_exfiltration_tool",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1569.002",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (locker spread). Entries: gentlemen_locker_task_service_or_run_key, remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1570",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Lateral movement (locker spread); gentlemen: Lateral movement (Group Policy). Entries: gentlemen_locker_task_service_or_run_key, gpo_or_netlogon_used_to_deploy_executable, remote_spread_with_psexec_or_share_preparation",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1685",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Defense impairment (EDR killers); gentlemen: Defense impairment (Defender and firewall). Entries: defender_or_firewall_disabled_by_command, kernel_driver_service_created_by_command",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1685.005",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Defense impairment (log clearing). Entries: windows_event_logs_cleared_by_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1686.003",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "gentlemen: Defense impairment (Defender and firewall). Entries: defender_or_firewall_disabled_by_command",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1003",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1069",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1087",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1219",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1484",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1543",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1567",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1569",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1686",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#c62828",
+      "#f9a825",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 2
+  },
+  "legendItems": [
+    {
+      "label": "Detected by a library entry",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "Remediation only (no telemetry to detect)",
+      "color": "#f9a825"
+    },
+    {
+      "label": "Gap (planned)",
+      "color": "#c62828"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}

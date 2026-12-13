@@ -141,6 +141,24 @@ def technique_rows(procedures):
     return out
 
 
+def navigator_layers(lib, attack_version):
+    """Every Navigator layer as {file name: JSON text}. build.py writes them to dist/ and to navigator/ in the repo,
+    where the site links to them by release tag; validate.py checks that the committed copies are current."""
+    ver = lib["version"]
+    out = {}
+    for aid, a in lib["actors"].items():
+        techs = technique_rows([(aid, pr) for pr in a["procedures"]])
+        out[f"actor_{aid}.json"] = json.dumps(
+            layer(f"{a['name']}: library coverage", f"{a['summary'].strip()} Library v{ver}.", techs, attack_version), indent=2) + "\n"
+    for iid, ind in lib["industries"].items():
+        procs = [(x["actor"], pr) for x in ind["actors"] for pr in lib["actors"][x["actor"]]["procedures"]]
+        techs = technique_rows(procs)
+        out[f"industry_{iid}.json"] = json.dumps(
+            layer(f"{ind['name']}: actor techniques and library coverage",
+                  f"Techniques used by actors relevant to {ind['name'].lower()}. Library v{ver}.", techs, attack_version), indent=2) + "\n"
+    return out
+
+
 def main():
     lib = load_library()
     ver = lib["version"]
@@ -152,6 +170,9 @@ def main():
         shutil.rmtree(stage)
     for d in ("sigma", "splunk/spl", "splunk/spl/tstats", "splunk/lookups", "navigator"):
         (stage / d).mkdir(parents=True)
+    (ROOT / "navigator").mkdir(exist_ok=True)
+    for p in (ROOT / "navigator").glob("*.json"):
+        p.unlink()
 
     for e in lib["entries"].values():
         for f in e["detect"]["sigma"]:
@@ -165,16 +186,9 @@ def main():
     for p in (ROOT / "splunk/lookups").iterdir():
         shutil.copy(p, stage / "splunk/lookups" / p.name)
 
-    for aid, a in lib["actors"].items():
-        techs = technique_rows([(aid, pr) for pr in a["procedures"]])
-        (stage / "navigator" / f"actor_{aid}.json").write_text(json.dumps(
-            layer(f"{a['name']}: library coverage", f"{a['summary'].strip()} Library v{ver}.", techs, attack_version), indent=2))
-    for iid, ind in lib["industries"].items():
-        procs = [(x["actor"], pr) for x in ind["actors"] for pr in lib["actors"][x["actor"]]["procedures"]]
-        techs = technique_rows(procs)
-        (stage / "navigator" / f"industry_{iid}.json").write_text(json.dumps(
-            layer(f"{ind['name']}: actor techniques and library coverage",
-                  f"Techniques used by actors relevant to {ind['name'].lower()}. Library v{ver}.", techs, attack_version), indent=2))
+    for fname, text in navigator_layers(lib, attack_version).items():
+        (stage / "navigator" / fname).write_text(text)
+        (ROOT / "navigator" / fname).write_text(text)
 
     data = jsonable(strip_private({
         "version": ver, "attack_version": attack_version,

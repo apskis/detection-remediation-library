@@ -1,0 +1,142 @@
+{
+  "name": "Storm-0940: library coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Actor Microsoft assesses as China state aligned and active since 2021, aiming at data theft across many industries. Its known methods are password spraying, exploiting internet facing applications, adding credentials to existing OAuth applications and reading mail and data through Microsoft Graph. From as early as September 2026 Microsoft reports it running intrusions through ARTEX, an open source framework in which language model agents plan and carry out the work, including the October 2026 ConnectWise Cloud Backup supply chain compromise. Library v0.7.1.",
+  "sorting": 3,
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1078.004",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "storm_0940: Initial access (trusted vendor application). Entries: entra_service_principal_secret_failure_then_success",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1087.004",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "storm_0940: Discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.001",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "storm_0940: Persistence. Entries: entra_app_credential_added_or_role_self_assigned",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.003",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "storm_0940: Privilege escalation. Entries: entra_app_credential_added_or_role_self_assigned",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1110.003",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "storm_0940: Initial access (password spray). Entries: entra_password_spray_many_accounts",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1114.002",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "storm_0940: Collection",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1199",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "storm_0940: Initial access (trusted vendor application). Entries: entra_service_principal_secret_failure_then_success",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1555.006",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "storm_0940: Credential access. Entries: keyvault_bulk_secret_reads",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1595",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "storm_0940: Reconnaissance",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1087",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1114",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1555",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#c62828",
+      "#f9a825",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 2
+  },
+  "legendItems": [
+    {
+      "label": "Detected by a library entry",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "Remediation only (no telemetry to detect)",
+      "color": "#f9a825"
+    },
+    {
+      "label": "Gap (planned)",
+      "color": "#c62828"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}
