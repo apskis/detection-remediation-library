@@ -1,0 +1,3 @@
+`drl_cloudtrail` eventSource="iam.amazonaws.com" ((eventName="CreateServiceSpecificCredential" requestParameters.serviceName="bedrock.amazonaws.com") OR (eventName="CreateUser" requestParameters.userName="BedrockAPIKey-*"))
+| rename userIdentity.arn as created_by, userIdentity.accessKeyId as access_key, requestParameters.userName as key_user
+| table _time eventName created_by access_key key_user sourceIPAddress userAgent

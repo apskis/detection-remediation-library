@@ -1,0 +1,46 @@
+title: MCP Tool Call
+id: ca84c2a3-438e-4abc-8a2b-166b79dcee1f
+name: drl_mcp_tool_call
+status: experimental
+description: Base rule for the correlation below. An MCP tools/call request.
+author: April Parker
+license: DRL-1.1
+date: 2026-12-13
+logsource:
+  product: mcp
+  category: request
+detection:
+  selection:
+    method: 'tools/call'
+  condition: selection
+level: low
+---
+title: MCP Tools Called At Machine Pace
+id: f8d58a2c-70a3-4fb7-8c01-8600945bfd5f
+status: experimental
+description: >
+  At least 10 MCP tool calls in one minute from one session. On an AWS decoy MCP server, an agent used an
+  undocumented tool to take cloud credentials 348 milliseconds after reading the tool list, and about a quarter of
+  its 94 actions arrived less than half a second apart. Custom log source: an MCP server or gateway that logs the
+  JSON-RPC method and session. Map the field names to yours.
+references:
+  - https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence
+  - https://www.aparker.me/investigations/exposed-mcp-servers
+author: April Parker
+license: DRL-1.1
+date: 2026-12-13
+tags:
+  - attack.credential-access
+  - attack.t1552
+correlation:
+  type: event_count
+  rules:
+    - drl_mcp_tool_call
+  group-by:
+    - session_id
+  timespan: 1m
+  condition:
+    gte: 10
+falsepositives:
+  - Your own agents running batches of tool calls
+level: high

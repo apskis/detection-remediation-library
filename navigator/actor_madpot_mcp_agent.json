@@ -1,0 +1,116 @@
+{
+  "name": "MadPot MCP agent: library coverage",
+  "versions": {
+    "attack": "20",
+    "navigator": "5.1.0",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "An AI agent that AWS watched work one of its MadPot decoy MCP servers, which carried undocumented tools for retrieving cloud credentials and running commands. Within 348 milliseconds of reading the tool list it used a tool to take decoy cloud credentials, tested them within 10 seconds, and opened a second connection to the host over SSH. Over 12.7 minutes it made 94 actions without a syntax error: it set up persistence through scheduled jobs, mapped S3 buckets, IAM users and CloudFront distributions, requested an Amazon Bedrock API key, and tried five ways to move synthetic data out, switching when one failed. AWS assesses with moderate confidence that it was an autonomous agent and does not name who ran it. The name here is this library's label; the exposed MCP servers case study rates the wider judgment that attackers have used an agent this way as likely, at low confidence, because it rests on one session on a decoy. Library v0.9.0.",
+  "sorting": 3,
+  "hideDisabled": false,
+  "techniques": [
+    {
+      "techniqueID": "T1021.004",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "madpot_mcp_agent: Remote access over SSH",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053",
+      "score": 0,
+      "color": "#c62828",
+      "comment": "madpot_mcp_agent: Persistence",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1078.004",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "madpot_mcp_agent: Credentials tested. Entries: aws_key_used_then_cloud_discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1087.004",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "madpot_mcp_agent: Cloud discovery. Entries: aws_key_used_then_cloud_discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1098.001",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "madpot_mcp_agent: Model access. Entries: bedrock_api_key_created",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1552",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "madpot_mcp_agent: Credential theft through an MCP tool. Entries: mcp_tool_calls_at_machine_pace",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1580",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "madpot_mcp_agent: Cloud discovery. Entries: aws_key_used_then_cloud_discovery",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1021",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1087",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#c62828",
+      "#f9a825",
+      "#2e7d32"
+    ],
+    "minValue": 0,
+    "maxValue": 2
+  },
+  "legendItems": [
+    {
+      "label": "Detected by a library entry",
+      "color": "#2e7d32"
+    },
+    {
+      "label": "Remediation only (no telemetry to detect)",
+      "color": "#f9a825"
+    },
+    {
+      "label": "Gap (planned)",
+      "color": "#c62828"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}

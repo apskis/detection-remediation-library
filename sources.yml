@@ -359,3 +359,15 @@ aws_2026_madpot:
   url: https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence
   kind: threat_report
   admiralty: B2
+mcp_case_study:
+  title: "Exposed MCP Servers: How Attackers Find Them and Run Their Tools"
+  publisher: April Parker
+  date: 2026-12
+  url: https://www.aparker.me/investigations/exposed-mcp-servers
+  kind: case_study
+aws_2026_bedrock_api_keys:
+  title: "Securing Amazon Bedrock API keys: Best practices for implementation and management"
+  publisher: AWS Security Blog
+  date: 2026-07-01
+  url: https://aws.amazon.com/blogs/security/securing-amazon-bedrock-api-keys-best-practices-for-implementation-and-management/
+  kind: vendor_documentation

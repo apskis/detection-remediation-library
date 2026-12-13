@@ -1,0 +1,11 @@
+`drl_cloudtrail` (eventName IN ("GetCallerIdentity", "ListBuckets", "ListUsers", "ListRoles", "GetAccountAuthorizationDetails", "DescribeInstances") OR eventName="ListDistributions*")
+| rename userIdentity.accessKeyId as access_key, userIdentity.arn as identity
+| bin _time span=10m
+| stats dc(eventName) as distinct_calls dc(eventSource) as services values(eventName) as calls values(eventSource) as event_sources values(sourceIPAddress) as source_ips values(identity) as identity min(_time) as first_call by _time access_key
+| where distinct_calls>=3 AND services>=2
+| join type=left max=0 access_key
+    [ search `drl_cloudtrail` earliest=-30d latest=-1h
+      | rename userIdentity.accessKeyId as access_key
+      | stats values(sourceIPAddress) as known_ips by access_key ]
+| eval new_source=if(isnull(known_ips), "yes (key not seen in 30 days)", if(mvcount(mvmap(source_ips, if(isnull(mvfind(known_ips, "^\Q".source_ips."\E$")), source_ips, null())))>0, "yes", "no"))
+| table _time access_key identity source_ips new_source distinct_calls services calls event_sources

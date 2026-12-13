@@ -1,0 +1,49 @@
+id: mcp_tool_calls_at_machine_pace
+title: MCP tools called at machine pace, or from the internet
+status: experimental
+created: 2026-12-13
+updated: 2026-12-13
+behavior: >
+  On an AWS MadPot decoy MCP server, an agent asked for the tool list and, 348 milliseconds after reading the
+  descriptions, used an undocumented tool to take decoy cloud credentials. Over 12.7 minutes it made 94 actions;
+  about a quarter arrived less than half a second apart. AWS assesses with moderate confidence that it was an
+  autonomous AI agent. Anyone who can reach an MCP server without a login can list its tools and call them.
+discriminator: >
+  One MCP session calling tools at least 10 times in a minute, or calling any tool from a public address. People and
+  most scheduled integrations call tools far more slowly; scanners that only map exposure send initialize and
+  tools/list and stop.
+attack: [T1552]
+log_sources:
+  - platform: MCP server, or a gateway or reverse proxy in front of it
+    log: JSON-RPC request log
+    events: [initialize, tools/list, tools/call]
+    note: Needs the JSON-RPC method, tool name and session ID per request. Plain web access logs do not carry the method.
+detect:
+  d3fend: [D3-RAPA]
+  sigma: [mcp_tool_calls_at_machine_pace.yml]
+  spl:
+    - {name: "DRL: MCP tools called at machine pace or from the internet", file: mcp_tool_calls_at_machine_pace.spl, schedule: "*/10 * * * *", earliest: "-20m", tstats: mcp_tool_calls_at_machine_pace_tstats.spl, tstats_note: "Needs the MCP gateway or reverse proxy mapped to CIM Web with Web.src, Web.http_method and Web.url. The data model has no JSON-RPC method or session, so this variant counts POST requests to an MCP endpoint path per source address, which also counts tools/list and notifications. Set the path filter to your endpoints."}
+  tuning:
+    - "Start at 10 tool calls a minute per session and raise it for agents of your own that legitimately work fast; exclude them by session or client, not by tool."
+    - "Any tool call from a public address is worth a look unless the server is meant to serve the internet behind authentication."
+    - "Raise severity when the session called a tool that returns secrets, keys or files, or a shell tool."
+  false_positives:
+    - "Your own agents running a batch of tool calls."
+    - "MCP test harnesses and evaluation runs."
+  triage:
+    - "Read the session's tools/list and tools/call sequence: which tools it called first, and how soon after listing them."
+    - "If a tool can return credentials, check where those credentials were used next (see aws_key_used_then_cloud_discovery)."
+    - "Check whether the server is reachable from the internet and whether it requires authentication."
+remediate:
+  contain:
+    - {action: "Block the source, take the MCP server off the internet until it requires authentication, and end its sessions", owner: Network engineering, d3fend: [D3-ITF]}
+    - {action: "Rotate every credential a called tool could return or use", owner: Incident response, d3fend: [D3-CRO]}
+  harden:
+    - {action: "Require authentication on every MCP endpoint, including internal ones", owner: Platform engineering, d3fend: [D3-NAM]}
+    - {action: "Expose only the tools agents need, and do not let a tool return stored credentials", owner: Platform engineering, d3fend: [D3-ACH]}
+actors: [madpot_mcp_agent]
+industries: []
+sources: [aws_2026_madpot, mcp_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against MCP request logs.
