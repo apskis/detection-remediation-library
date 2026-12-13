@@ -37,8 +37,10 @@
         "properties": {"name": {"type": "string"}, "type": {"type": "string"}, "tracked_by": {"type": "string"}, "relationship": {"type": "string"}, "sources": {"type": "array", "items": {"type": "string"}}}
       }
     },
+    "targets": {"type": "string",
+      "description": "Who the actor goes after when public reporting names no industry, such as anyone running an exposed service. Required when industries is empty."},
     "industries": {
-      "type": "array", "minItems": 1,
+      "type": "array",
       "items": {
         "type": "object", "additionalProperties": false, "required": ["industry", "evidence", "last_observed", "sources"],
         "properties": {

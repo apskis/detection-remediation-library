@@ -1,0 +1,11 @@
+`drl_llm_gateway`
+| eval p=lower(prompt)
+| eval tasking=case(match(p, "brute ?force|password list|password spray|guess the password|wordlist|hydra "), "password guessing",
+    match(p, "port scan|open ports|telnet|nmap |masscan"), "port scanning",
+    match(p, "xss payload|cross-site scripting payload"), "cross site scripting",
+    match(p, "crypto scam|cryptocurrency fraud"), "fraud planning")
+| where isnotnull(tasking)
+| stats count as prompts values(tasking) as tasking values(user) as users values(dest) as model_servers min(_time) as first_seen max(_time) as last_seen by src
+| convert ctime(first_seen) ctime(last_seen)
+| sort - prompts
+| table src users model_servers tasking prompts first_seen last_seen

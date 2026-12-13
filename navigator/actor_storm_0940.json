@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "Actor Microsoft assesses as China state aligned and active since 2021, aiming at data theft across many industries. Its known methods are password spraying, exploiting internet facing applications, adding credentials to existing OAuth applications and reading mail and data through Microsoft Graph. From as early as September 2026 Microsoft reports it running intrusions through ARTEX, an open source framework in which language model agents plan and carry out the work, including the October 2026 ConnectWise Cloud Backup supply chain compromise. Library v0.7.1.",
+  "description": "Actor Microsoft assesses as China state aligned and active since 2021, aiming at data theft across many industries. Its known methods are password spraying, exploiting internet facing applications, adding credentials to existing OAuth applications and reading mail and data through Microsoft Graph. From as early as September 2026 Microsoft reports it running intrusions through ARTEX, an open source framework in which language model agents plan and carry out the work, including the October 2026 ConnectWise Cloud Backup supply chain compromise. Library v0.8.0.",
   "sorting": 3,
   "hideDisabled": false,
   "techniques": [

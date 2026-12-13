@@ -8,3 +8,6 @@
 - id: state_intrusion
   name: State backed intrusion
   summary: Government aligned actors after data for intelligence, often through cloud identities and trusted suppliers.
+- id: ai_infra_abuse
+  name: AI infrastructure abuse
+  summary: Operators who find exposed AI model servers and agent tools and use them for their own work, at the owner's expense.

@@ -1,0 +1,36 @@
+title: Self Hosted Model Server Reached From The Internet
+id: 1f62f259-f05d-4dad-982b-7b2ecc1567d8
+status: experimental
+description: >
+  An allowed inbound connection from a public address to Ollama's default port, 11434. AWS saw an operator find an
+  exposed model server, one of its MadPot decoys, and run a team of AI agents on it. A model server that only
+  serves internal apps should not take traffic from the internet. Add other model server ports for your
+  environment; the hand written SPL also reads a lookup of model server hosts.
+references:
+  - https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence
+author: April Parker
+license: DRL-1.1
+date: 2026-12-13
+tags:
+  - attack.impact
+  - attack.t1496.001
+logsource:
+  category: firewall
+detection:
+  selection:
+    dst_port: 11434
+    action:
+      - allow
+      - allowed
+      - accept
+  filter_internal:
+    src_ip|cidr:
+      - '10.0.0.0/8'
+      - '172.16.0.0/12'
+      - '192.168.0.0/16'
+      - '100.64.0.0/10'
+      - '127.0.0.0/8'
+  condition: selection and not filter_internal
+falsepositives:
+  - A model server published on purpose without a gateway in front of it
+level: high

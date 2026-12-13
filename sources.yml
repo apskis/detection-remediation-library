@@ -352,3 +352,10 @@ acronis_2026_gentlemen:
   url: https://www.acronis.com/en/tru/posts/the-gentlemen-a-closer-look-at-a-not-so-gentle-ransomware-as-a-service-operation/
   kind: threat_report
   admiralty: B2
+aws_2026_madpot:
+  title: "New AWS research shows that AI systems are the fastest-growing target for threat actors"
+  publisher: Amazon (AWS)
+  date: 2026-12-03
+  url: https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence
+  kind: threat_report
+  admiralty: B2

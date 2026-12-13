@@ -1,0 +1,9 @@
+| tstats summariesonly=true count as requests values(Web.dest) as model_servers from datamodel=Web.Web
+    where (Web.url="*/api/chat*" OR Web.url="*/api/generate*" OR Web.url="*/v1/chat/completions*" OR Web.url="*/v1/completions*")
+    by _time span=5m Web.src
+| rename Web.src as src
+| where requests>=100
+| stats sum(requests) as requests max(requests) as peak_per_5m values(model_servers) as model_servers min(_time) as first_seen max(_time) as last_seen by src
+| convert ctime(first_seen) ctime(last_seen)
+| sort - peak_per_5m
+| table src model_servers peak_per_5m requests first_seen last_seen

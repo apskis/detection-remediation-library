@@ -1,0 +1,48 @@
+id: model_prompt_attack_tasking
+title: Attack tasking in prompts sent to a self hosted model server
+status: experimental
+created: 2026-12-13
+updated: 2026-12-13
+behavior: >
+  On an AWS MadPot decoy model server, one operator directed a team of AI agents running on the decoy's compute.
+  The agents were tasked with password guessing against FTP servers, cross site scripting, using Telnet to find
+  open ports and brainstorming cryptocurrency fraud, and shared scan results with each other in a chat channel the
+  operator set up.
+discriminator: >
+  Prompts that read like attack orders (password guessing, port scanning, cross site scripting payloads, fraud
+  planning) reaching a model server you own. Your own staff rarely send these, so a model server doing this work is
+  most likely serving someone else.
+attack: [T1496.001, T1110.001, T1595]
+log_sources:
+  - platform: Model gateway or proxy in front of self hosted model servers
+    log: Request log with the prompt text
+    note: Ollama, vLLM and similar servers do not log prompts on their own; the logging has to come from a gateway or proxy.
+detect:
+  d3fend: [D3-RAPA]
+  sigma: [model_prompt_attack_tasking.yml]
+  spl:
+    - {name: "DRL: Attack tasking in model prompts", file: model_prompt_attack_tasking.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: model_prompt_attack_tasking_tstats.spl, tstats_note: "No CIM data model carries prompt text, so this variant cannot see the tasking. It finds a client sending at least 100 model API requests in 5 minutes through a gateway mapped to CIM Web (Web.src, Web.dest, Web.url), the machine pace of agents working together. That fits the pattern but is not proof of attack tasking; confirm in the gateway's prompt log."}
+  tuning:
+    - "Allowlist the clients of your own security team if they use the model for testing or training, and alert on everyone else."
+    - "Add phrases from your own red team or abuse cases to the list; keep them specific, since words like scan alone match ordinary questions."
+    - "Map the prompt field name in the drl_llm_gateway macro or the search to the one your gateway writes."
+  false_positives:
+    - "Security staff using the model to write detection content or study attacks."
+    - "Training or capture the flag platforms built on the same model server."
+  triage:
+    - "Check whether the client address belongs to your organization and whether that user is expected to send such prompts."
+    - "Read the rest of the client's prompts in the same window; agents working as a team send many short prompts that pass results between them."
+    - "Check whether the model server is reachable from the internet (see model_server_reached_from_internet)."
+remediate:
+  contain:
+    - {action: "Block the client at the gateway and firewall, and take the model server off the internet until it requires authentication", owner: Network engineering, d3fend: [D3-ITF]}
+    - {action: "Rotate any API keys and cloud credentials the model server or its tools hold", owner: Incident response, d3fend: [D3-CRO]}
+  harden:
+    - {action: "Require authentication on every model endpoint, including internal ones", owner: Platform engineering, d3fend: [D3-NAM]}
+    - {action: "Log prompts and usage per client at a gateway and alert on new clients and sudden volume", owner: Platform engineering, d3fend: [D3-RAPA]}
+actors: [madpot_agent_team]
+industries: []
+sources: [aws_2026_madpot]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against gateway logs.
