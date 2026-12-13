@@ -1,0 +1,12 @@
+| tstats summariesonly=true count as connections min(_time) as first_seen max(_time) as last_seen from datamodel=Network_Traffic.All_Traffic
+    where (All_Traffic.action="allowed" OR All_Traffic.action="allow" OR All_Traffic.action="accept")
+    by All_Traffic.src All_Traffic.dest All_Traffic.dest_port
+| rename All_Traffic.src as src, All_Traffic.dest as dest, All_Traffic.dest_port as dest_port
+| lookup drl_model_servers.csv dest dest_port OUTPUT note as model_server_note
+| where dest_port=11434 OR isnotnull(model_server_note)
+| fillnull value="Ollama default port" model_server_note
+| where NOT (cidrmatch("10.0.0.0/8", src) OR cidrmatch("172.16.0.0/12", src) OR cidrmatch("192.168.0.0/16", src) OR cidrmatch("100.64.0.0/10", src) OR cidrmatch("127.0.0.0/8", src))
+| stats sum(connections) as connections dc(src) as distinct_sources values(src) as sources min(first_seen) as first_seen max(last_seen) as last_seen by dest dest_port model_server_note
+| convert ctime(first_seen) ctime(last_seen)
+| sort - distinct_sources
+| table dest dest_port model_server_note distinct_sources connections sources first_seen last_seen

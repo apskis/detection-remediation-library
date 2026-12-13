@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "Com affiliated data theft and extortion cluster that Unit 42 tracks as CL-CRI-1264, first identified in September 2026. Callers pose as internal IT support and send employees to relay phishing pages on subdomains made for each target, then register their own MFA device within minutes and pull Microsoft 365 mail, OneDrive and SharePoint data with Python scripts. Extortion follows through Microsoft Teams messages sent straight to employees. It stands out from the wider Com activity by mainly targeting healthcare, pharmaceutical and other medical organizations. It steals data without encrypting it. Library v0.7.1.",
+  "description": "Com affiliated data theft and extortion cluster that Unit 42 tracks as CL-CRI-1264, first identified in September 2026. Callers pose as internal IT support and send employees to relay phishing pages on subdomains made for each target, then register their own MFA device within minutes and pull Microsoft 365 mail, OneDrive and SharePoint data with Python scripts. Extortion follows through Microsoft Teams messages sent straight to employees. It stands out from the wider Com activity by mainly targeting healthcare, pharmaceutical and other medical organizations. It steals data without encrypting it. Library v0.8.0.",
   "sorting": 3,
   "hideDisabled": false,
   "techniques": [

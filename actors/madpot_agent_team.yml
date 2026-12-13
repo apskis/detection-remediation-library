@@ -1,0 +1,43 @@
+id: madpot_agent_team
+name: MadPot agent team
+updated: 2026-12-13
+summary: >
+  An unnamed operator that AWS watched through one of its MadPot honeypots: a decoy that looked like an exposed AI
+  model server. The operator ran a team of its own AI agents on the decoy's compute and tasked them with password
+  guessing against FTP servers, cross site scripting, using Telnet to find open ports and brainstorming
+  cryptocurrency fraud schemes. It set up a chat channel where the agents shared scan results in real time and asked
+  each other to help decide next steps. AWS does not name the operator, its targets or its motive; the name here is
+  this library's label for the activity.
+motivation: unknown
+attribution_confidence: low
+clusters: [ai_infra_abuse]
+targets: >
+  Anyone running a self hosted AI model server that answers on the internet without a login. AWS reports no victim
+  sector: the activity was seen on its own decoy, and the agents' targets for the password guessing and scanning are
+  not named.
+
+aliases: []
+
+industries: []
+
+procedures:
+  - stage: Compute hijacking
+    description: Found an AI model server open to the internet, an AWS decoy, and ran its own agents on it, on compute it does not own.
+    attack: [T1496.001]
+    coverage: detected
+    entries: [model_server_reached_from_internet, model_prompt_attack_tasking]
+    sources: [aws_2026_madpot]
+  - stage: Password guessing
+    description: Tasked the agents with password guessing against FTP servers. The guessing hits third parties; the owner of the model server sees it as tasking in the prompts.
+    attack: [T1110.001]
+    coverage: detected
+    entries: [model_prompt_attack_tasking]
+    sources: [aws_2026_madpot]
+  - stage: Scanning
+    description: Tasked the agents with using Telnet to find open ports, and had them share scan results in a chat channel. Seen by the model server's owner as tasking in the prompts.
+    attack: [T1595]
+    coverage: detected
+    entries: [model_prompt_attack_tasking]
+    sources: [aws_2026_madpot]
+
+sources: [aws_2026_madpot]

@@ -1,0 +1,9 @@
+`drl_firewall` action IN ("allowed", "allow", "accept")
+| lookup drl_model_servers.csv dest dest_port OUTPUT note as model_server_note
+| where dest_port=11434 OR isnotnull(model_server_note)
+| fillnull value="Ollama default port" model_server_note
+| where NOT (cidrmatch("10.0.0.0/8", src) OR cidrmatch("172.16.0.0/12", src) OR cidrmatch("192.168.0.0/16", src) OR cidrmatch("100.64.0.0/10", src) OR cidrmatch("127.0.0.0/8", src))
+| stats count as connections dc(src) as distinct_sources values(src) as sources min(_time) as first_seen max(_time) as last_seen by dest dest_port model_server_note
+| convert ctime(first_seen) ctime(last_seen)
+| sort - distinct_sources
+| table dest dest_port model_server_note distinct_sources connections sources first_seen last_seen

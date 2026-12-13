@@ -195,6 +195,8 @@ def main():
             if pair in seen_pairs:
                 err(f"{label}: relationship with '{r['actor']}' is recorded twice; keep it on one actor")
             seen_pairs.add(pair)
+        if not a.get("industries") and not a.get("targets"):
+            err(f"{label}: an actor with no industries needs a targets note saying who it goes after")
         for ind in a.get("industries", []):
             check_sources(ind.get("sources"), f"{label}: industry")
             if ind["industry"] not in industries:

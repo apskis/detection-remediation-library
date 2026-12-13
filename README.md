@@ -5,7 +5,8 @@ government and education, each paired with the remediation that removes what it 
 Organized by threat actor and by industry, written in Sigma and Splunk SPL, and mapped to MITRE ATT&CK and MITRE
 D3FEND.
 
-Every entry starts from public threat reporting on a named actor, not from a generic rule catalog.
+Every entry starts from public threat reporting on an actor, not from a generic rule catalog. Some actors go after
+anyone running an exposed service rather than a sector; they record who they target instead of an industry.
 
 ## How it is organized
 
@@ -15,7 +16,7 @@ industries are views over those entries, so a detection is written once.
 | Layer | Where | What it holds |
 | --- | --- | --- |
 | Entry | `entries/<id>/` | The behavior, the discriminator, log sources, ATT&CK techniques, Sigma rules, SPL searches, D3FEND detect and remediate countermeasures, the owner of each action, sources, validation state |
-| Actor | `actors/<id>.yml` | Aliases across vendors, motivation, clusters, reported relationships to other actors, industries targeted (with evidence and date), and each observed procedure linked to the entries that cover it, or marked as a gap |
+| Actor | `actors/<id>.yml` | Aliases across vendors, motivation, clusters, reported relationships to other actors, industries targeted (with evidence and date) or, when reporting names no sector, who it targets, and each observed procedure linked to the entries that cover it, or marked as a gap |
 | Industry | `industries/<id>.yml` | Subsectors, crown jewels, common platforms, and the actors relevant to the sector |
 | Cluster | `clusters.yml` | Families of activity that group actors, such as ransomware as a service |
 | Sources | `sources.yml` | One register of public sources, cited by ID everywhere else |
@@ -150,6 +151,20 @@ are chosen by exposed FortiGate devices, so procedures vary by affiliate. No vic
 | Event logs cleared | T1685.005 | Detected | `windows_event_logs_cleared_by_command` |
 | ESXi encryption | T1486 | Gap (planned) | |
 
+### MadPot agent team
+
+Source: AWS's December 2026 MadPot findings. AWS watched one unnamed operator run a team of AI agents on a decoy AI
+model server and does not name the operator, its targets or its motive; "MadPot agent team" is this library's
+label. No industry is recorded, because the activity was seen on a decoy. The detections are for the owner of a
+model server that someone else is using. The cross site scripting tasking, the agents' chat channel and the fraud
+brainstorming have no ATT&CK technique that fits, so they are in the actor's summary only.
+
+| Stage | ATT&CK | Coverage | Entry |
+| --- | --- | --- | --- |
+| Agents run on an exposed model server | T1496.001 | Detected | `model_server_reached_from_internet`, `model_prompt_attack_tasking` |
+| Password guessing against FTP servers | T1110.001 | Detected (as tasking in prompts) | `model_prompt_attack_tasking` |
+| Port finding with Telnet | T1595 | Detected (as tasking in prompts) | `model_prompt_attack_tasking` |
+
 ## Industries
 
 Each industry file rates how much of a threat each actor is to the sector (high, medium or low) and says why. Each
@@ -165,7 +180,7 @@ actor file records the evidence for every link: **named target** (public reporti
 | Government and education | | Qilin, The Gentlemen, Storm-0940 | |
 
 Vortex is reported only against healthcare and pharmaceutical organizations, and no source ties Helix to government
-or education. Most reporting names a sector without a subsector; those links apply to the whole sector.
+or education. The MadPot agent team has no industry: it goes after any exposed AI model server. Most reporting names a sector without a subsector; those links apply to the whole sector.
 
 ## Connections
 
@@ -186,7 +201,7 @@ vishing crew that later deploys ransomware, lists both.
 
 ## Status
 
-Version 0.7.1. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+Version 0.8.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
 documentation. **No search has been run against production data yet**, so each entry is marked `experimental` with
 validation state `syntax_checked`. Treat thresholds as starting points.
 

@@ -1,0 +1,47 @@
+id: model_server_reached_from_internet
+title: Self hosted model server reached from the internet
+status: experimental
+created: 2026-12-13
+updated: 2026-12-13
+behavior: >
+  AWS runs decoy AI model servers in its MadPot honeypot network. One operator found such a server and ran a team of
+  its own AI agents on it, on compute it did not own. AWS reports that AI targeted exploits reached a new decoy in a
+  median 107 minutes in 2026, the fastest in 87 seconds, so an exposed model server is found within hours.
+discriminator: >
+  A connection from a public address, allowed by the firewall, to a self hosted model server: Ollama's default port
+  11434, or a host and port listed in drl_model_servers.csv. A model server that serves only internal apps should
+  never take traffic from the internet.
+attack: [T1496.001]
+log_sources:
+  - platform: Firewall or cloud flow logs
+    log: Allowed inbound connections
+    note: Mapped to the CIM Network Traffic data model (src, dest, dest_port, action).
+detect:
+  d3fend: [D3-NTA, D3-CAA]
+  sigma: [model_server_reached_from_internet.yml]
+  spl:
+    - {name: "DRL: Self hosted model server reached from the internet", file: model_server_reached_from_internet.spl, schedule: "*/30 * * * *", earliest: "-60m", tstats: model_server_reached_from_internet_tstats.spl, tstats_note: "Runs as is on firewall or flow data mapped to CIM Network_Traffic.All_Traffic with src, dest, dest_port and action. Uses the same drl_model_servers.csv lookup as the index search."}
+  tuning:
+    - "List every self hosted model server that does not use port 11434 in splunk/lookups/drl_model_servers.csv as dest,dest_port,note (vLLM and other OpenAI compatible servers often use 8000, LM Studio 1234)."
+    - "If a model server is meant to serve the internet, put it behind a gateway that requires authentication and watch the gateway instead; exclude the gateway's address here."
+    - "The searches treat 10/8, 172.16/12, 192.168/16, 100.64/10 and loopback as internal. Add your own public ranges if you route them internally."
+  false_positives:
+    - "A model server deliberately published behind a load balancer whose public address reaches it directly."
+    - "Internet scanners whose connection was allowed but carried no request; the server's own log shows whether a model was called."
+  triage:
+    - "Check the model server's own log for requests from the source address, and the gateway's prompt log if there is one."
+    - "Look at the server's GPU and request volume for the same window; someone running agents on it leaves a load the owner did not create."
+    - "List the keys and credentials stored on the host or in its tools, since an exposed server can hand them out."
+remediate:
+  contain:
+    - {action: "Block inbound internet traffic to the model server port at the firewall or security group", owner: Network engineering, d3fend: [D3-ITF]}
+    - {action: "Rotate any API keys and cloud credentials stored on the model server host or in its tools", owner: Incident response, d3fend: [D3-CRO]}
+  harden:
+    - {action: "Keep self hosted model servers off the internet, and put any that must be reachable behind a gateway that requires authentication", owner: Platform engineering, d3fend: [D3-NAM, D3-ITF]}
+    - {action: "Add model servers, inference APIs and MCP endpoints to the asset inventory and vulnerability scanning before they go live", owner: Vulnerability management, d3fend: [D3-AI, D3-AVE]}
+actors: [madpot_agent_team]
+industries: []
+sources: [aws_2026_madpot]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against firewall data.
