@@ -1,0 +1,6 @@
+| tstats summariesonly=true dc(All_Changes.command) as distinct_calls values(All_Changes.command) as calls values(All_Changes.src) as source_ips from datamodel=Change.All_Changes
+    where All_Changes.vendor_product="*CloudTrail*" (All_Changes.command="GetCallerIdentity" OR All_Changes.command="ListBuckets" OR All_Changes.command="ListUsers" OR All_Changes.command="ListRoles" OR All_Changes.command="GetAccountAuthorizationDetails" OR All_Changes.command="DescribeInstances" OR All_Changes.command="ListDistributions*")
+    by _time span=10m All_Changes.user
+| rename All_Changes.user as identity
+| where distinct_calls>=3
+| table _time identity source_ips distinct_calls calls

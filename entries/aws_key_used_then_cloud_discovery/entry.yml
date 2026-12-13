@@ -1,0 +1,45 @@
+id: aws_key_used_then_cloud_discovery
+title: AWS access key maps storage, identities and content delivery in minutes
+status: experimental
+created: 2026-12-13
+updated: 2026-12-13
+behavior: >
+  After taking decoy cloud credentials through an MCP tool, an agent on an AWS MadPot decoy tested them within 10
+  seconds, then used them to map Amazon S3 buckets, IAM users and Amazon CloudFront distributions, all within a
+  12.7 minute session. Credentials that an exposed tool hands out are used at once and across services.
+discriminator: >
+  One access key calling at least three different listing or identity APIs across at least two services (S3, IAM,
+  CloudFront, EC2, STS) within 10 minutes. Applications that hold a key usually call the same few APIs on one service;
+  a key that suddenly surveys the account is being explored. Worse when the source address is new for that key.
+attack: [T1078.004, T1580, T1087.004]
+log_sources:
+  - platform: AWS
+    log: CloudTrail management events (read events included)
+    events: [GetCallerIdentity, ListBuckets, ListUsers, ListRoles, GetAccountAuthorizationDetails, "ListDistributions*", DescribeInstances]
+detect:
+  d3fend: [D3-RAPA, D3-UBA]
+  sigma: [aws_key_used_then_cloud_discovery.yml]
+  spl:
+    - {name: "DRL: AWS key maps the account across services", file: aws_key_used_then_cloud_discovery.spl, schedule: "*/10 * * * *", earliest: "-30m", tstats: aws_key_used_then_cloud_discovery_tstats.spl, tstats_note: "Needs CloudTrail read events in the CIM Change data model with All_Changes.command, All_Changes.vendor_product, All_Changes.user and All_Changes.src. Many installs map only write events there; check with | tstats count from datamodel=Change where All_Changes.command=ListBuckets, and if it returns nothing use the index search. The data model has no access key ID, so this variant groups by user, and it cannot tell whether the source address is new."}
+  tuning:
+    - "CloudTrail must record read events; a trail set to write only misses every call this search counts."
+    - "Exclude inventory and security tools (cloud security posture scanners, backup, asset discovery) by role ARN; they survey accounts on purpose."
+    - "Raise severity when new_source is yes, and when the key belongs to an IAM user rather than a role session."
+  false_positives:
+    - "Cloud security posture and inventory tools."
+    - "Engineers exploring a new account from the CLI."
+  triage:
+    - "Find where the key lives: which host, tool or MCP server holds it, and whether that system is reachable from the internet."
+    - "List everything the key did in the hour after the first call, including any credential it created (see bedrock_api_key_created)."
+remediate:
+  contain:
+    - {action: "Deactivate the access key, and revoke the sessions of any role it assumed", owner: Cloud security, d3fend: [D3-CR]}
+  harden:
+    - {action: "Replace long lived access keys on servers and tools with temporary credentials from an instance or workload role", owner: Cloud engineering, d3fend: [D3-CRO]}
+    - {action: "Scope each workload's IAM permissions to the services and resources it needs, so listing the account is denied", owner: Cloud engineering, d3fend: [D3-UAP]}
+actors: [madpot_mcp_agent]
+industries: []
+sources: [aws_2026_madpot, mcp_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against CloudTrail data.

@@ -1,0 +1,65 @@
+id: madpot_mcp_agent
+name: MadPot MCP agent
+updated: 2026-12-13
+summary: >
+  An AI agent that AWS watched work one of its MadPot decoy MCP servers, which carried undocumented tools for
+  retrieving cloud credentials and running commands. Within 348 milliseconds of reading the tool list it used a tool
+  to take decoy cloud credentials, tested them within 10 seconds, and opened a second connection to the host over
+  SSH. Over 12.7 minutes it made 94 actions without a syntax error: it set up persistence through scheduled jobs,
+  mapped S3 buckets, IAM users and CloudFront distributions, requested an Amazon Bedrock API key, and tried five
+  ways to move synthetic data out, switching when one failed. AWS assesses with moderate confidence that it was an
+  autonomous agent and does not name who ran it. The name here is this library's label; the exposed MCP servers
+  case study rates the wider judgment that attackers have used an agent this way as likely, at low confidence,
+  because it rests on one session on a decoy.
+motivation: unknown
+attribution_confidence: low
+clusters: [ai_infra_abuse]
+case_study: https://www.aparker.me/investigations/exposed-mcp-servers
+targets: >
+  Anyone running an MCP server that answers on the internet without a login, especially one whose tools can return
+  credentials or run commands. AWS reports no victim sector: the session was on its own decoy. The case study
+  treats life sciences and medical device exposure as adjacent, not reported.
+
+aliases: []
+
+industries: []
+
+procedures:
+  - stage: Credential theft through an MCP tool
+    description: Read the tool list of an MCP server open to the internet and, 348 milliseconds later, used an undocumented tool to take decoy cloud credentials.
+    attack: [T1552]
+    coverage: detected
+    entries: [mcp_tool_calls_at_machine_pace]
+    sources: [aws_2026_madpot, mcp_case_study]
+  - stage: Credentials tested
+    description: Tested the stolen cloud credentials within 10 seconds.
+    attack: [T1078.004]
+    coverage: detected
+    entries: [aws_key_used_then_cloud_discovery]
+    sources: [aws_2026_madpot]
+  - stage: Remote access over SSH
+    description: Opened a second connection to the host over SSH soon after.
+    attack: [T1021.004]
+    coverage: gap
+    gap_note: Planned. Needs SSH logs from MCP server hosts, matched to the address that called the tools.
+    sources: [aws_2026_madpot]
+  - stage: Persistence
+    description: Set up persistence through scheduled jobs at several points in the session. AWS does not say which scheduler.
+    attack: [T1053]
+    coverage: gap
+    gap_note: Planned. Needs scheduled job monitoring on MCP server hosts; AWS does not say which scheduler was used.
+    sources: [aws_2026_madpot]
+  - stage: Cloud discovery
+    description: Mapped S3 buckets, IAM users and CloudFront distributions with the stolen credentials.
+    attack: [T1580, T1087.004]
+    coverage: detected
+    entries: [aws_key_used_then_cloud_discovery]
+    sources: [aws_2026_madpot]
+  - stage: Model access
+    description: Requested an Amazon Bedrock API key, which would let it run models on the owner's account.
+    attack: [T1098.001]
+    coverage: detected
+    entries: [bedrock_api_key_created]
+    sources: [aws_2026_madpot, aws_2026_bedrock_api_keys]
+
+sources: [aws_2026_madpot, mcp_case_study, aws_2026_bedrock_api_keys]

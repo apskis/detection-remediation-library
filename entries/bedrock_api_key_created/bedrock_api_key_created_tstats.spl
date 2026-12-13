@@ -1,0 +1,5 @@
+| tstats summariesonly=true count values(All_Changes.src) as source_ips from datamodel=Change.All_Changes
+    where All_Changes.vendor_product="*CloudTrail*" (All_Changes.command="CreateServiceSpecificCredential" OR (All_Changes.command="CreateUser" All_Changes.object="BedrockAPIKey-*"))
+    by _time All_Changes.command All_Changes.user All_Changes.object
+| rename All_Changes.command as eventName, All_Changes.user as created_by, All_Changes.object as object
+| table _time eventName created_by object source_ips

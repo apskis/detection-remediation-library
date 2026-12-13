@@ -1,0 +1,32 @@
+title: Amazon Bedrock Long-Term API Key Created
+id: 29cb200d-ed30-47d4-a983-9b511d5de70c
+status: experimental
+description: >
+  A long-term Amazon Bedrock API key was created: an IAM service specific credential for bedrock.amazonaws.com, or
+  the BedrockAPIKey- user the Bedrock console creates for one. On an AWS decoy, an agent using stolen cloud
+  credentials requested a Bedrock API key.
+references:
+  - https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence
+  - https://aws.amazon.com/blogs/security/securing-amazon-bedrock-api-keys-best-practices-for-implementation-and-management/
+author: April Parker
+license: DRL-1.1
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.t1098.001
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_credential:
+    eventSource: iam.amazonaws.com
+    eventName: CreateServiceSpecificCredential
+    requestParameters.serviceName: bedrock.amazonaws.com
+  selection_user:
+    eventSource: iam.amazonaws.com
+    eventName: CreateUser
+    requestParameters.userName|startswith: 'BedrockAPIKey-'
+  condition: 1 of selection_*
+falsepositives:
+  - Developers creating a key for a tool that needs bearer token authentication
+level: medium

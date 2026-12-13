@@ -1,0 +1,55 @@
+title: AWS Account Discovery Call
+id: 9a40436d-ab89-431c-a7f6-e43dea64c10e
+name: drl_aws_discovery_call
+status: experimental
+description: Base rule for the correlation below. A CloudTrail call that lists storage, identities, distributions or instances, or checks who the caller is.
+author: April Parker
+license: DRL-1.1
+date: 2026-12-13
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection:
+    eventName:
+      - GetCallerIdentity
+      - ListBuckets
+      - ListUsers
+      - ListRoles
+      - GetAccountAuthorizationDetails
+      - DescribeInstances
+  selection_cloudfront:
+    eventName|startswith: ListDistributions
+  condition: 1 of selection*
+level: low
+---
+title: AWS Access Key Maps The Account Across Services
+id: b7f9eea0-eb0f-431a-a8c9-a8619a93ab12
+status: experimental
+description: >
+  One access key calling at least three different discovery APIs within 10 minutes. On an AWS decoy, an agent
+  tested stolen cloud credentials within 10 seconds and then mapped S3 buckets, IAM users and CloudFront
+  distributions.
+references:
+  - https://www.aboutamazon.com/news/aws/aws-madpot-ai-threat-intelligence
+  - https://www.aparker.me/investigations/exposed-mcp-servers
+author: April Parker
+license: DRL-1.1
+date: 2026-12-13
+tags:
+  - attack.discovery
+  - attack.t1580
+  - attack.t1087.004
+correlation:
+  type: value_count
+  rules:
+    - drl_aws_discovery_call
+  group-by:
+    - userIdentity.accessKeyId
+  timespan: 10m
+  condition:
+    gte: 3
+    field: eventName
+falsepositives:
+  - Cloud security posture and inventory tools
+level: medium

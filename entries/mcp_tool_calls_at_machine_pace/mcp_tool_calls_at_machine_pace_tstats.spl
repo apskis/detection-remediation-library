@@ -1,0 +1,8 @@
+| tstats summariesonly=true count as requests from datamodel=Web.Web
+    where Web.http_method="POST" (Web.url="*/mcp*" OR Web.url="*/sse*")
+    by _time span=1m Web.src Web.dest
+| rename Web.src as src, Web.dest as mcp_server
+| eval public_src=if(cidrmatch("10.0.0.0/8", src) OR cidrmatch("172.16.0.0/12", src) OR cidrmatch("192.168.0.0/16", src) OR cidrmatch("100.64.0.0/10", src) OR cidrmatch("127.0.0.0/8", src), 0, 1)
+| where requests>=20 OR public_src=1
+| eval reason=case(requests>=20 AND public_src=1, "machine pace from the internet", requests>=20, "machine pace", true(), "request from the internet")
+| table _time src mcp_server reason requests

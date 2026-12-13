@@ -165,6 +165,23 @@ brainstorming have no ATT&CK technique that fits, so they are in the actor's sum
 | Password guessing against FTP servers | T1110.001 | Detected (as tasking in prompts) | `model_prompt_attack_tasking` |
 | Port finding with Telnet | T1595 | Detected (as tasking in prompts) | `model_prompt_attack_tasking` |
 
+### MadPot MCP agent
+
+Source: AWS's December 2026 MadPot findings, and the [exposed MCP servers case study](https://www.aparker.me/investigations/exposed-mcp-servers)
+that weighs them. AWS assesses with moderate confidence that an autonomous AI agent worked one of its decoy MCP
+servers and does not name who ran it; "MadPot MCP agent" is this library's label. No industry is recorded, because
+the session was on a decoy. AWS does not say how the agent tried to move data out, so those attempts are in the
+summary only.
+
+| Stage | ATT&CK | Coverage | Entry |
+| --- | --- | --- | --- |
+| Credentials taken through an MCP tool | T1552 | Detected | `mcp_tool_calls_at_machine_pace` |
+| Credentials tested | T1078.004 | Detected | `aws_key_used_then_cloud_discovery` |
+| Second connection over SSH | T1021.004 | Gap (planned) | |
+| Scheduled job persistence | T1053 | Gap (planned) | |
+| S3, IAM and CloudFront mapped | T1580, T1087.004 | Detected | `aws_key_used_then_cloud_discovery` |
+| Bedrock API key requested | T1098.001 | Detected | `bedrock_api_key_created` |
+
 ## Industries
 
 Each industry file rates how much of a threat each actor is to the sector (high, medium or low) and says why. Each
@@ -180,7 +197,7 @@ actor file records the evidence for every link: **named target** (public reporti
 | Government and education | | Qilin, The Gentlemen, Storm-0940 | |
 
 Vortex is reported only against healthcare and pharmaceutical organizations, and no source ties Helix to government
-or education. The MadPot agent team has no industry: it goes after any exposed AI model server. Most reporting names a sector without a subsector; those links apply to the whole sector.
+or education. The MadPot agent team and the MadPot MCP agent have no industry: they go after any exposed AI model server or MCP server. Most reporting names a sector without a subsector; those links apply to the whole sector.
 
 ## Connections
 
@@ -201,7 +218,7 @@ vishing crew that later deploys ransomware, lists both.
 
 ## Status
 
-Version 0.8.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+Version 0.9.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
 documentation. **No search has been run against production data yet**, so each entry is marked `experimental` with
 validation state `syntax_checked`. Treat thresholds as starting points.
 

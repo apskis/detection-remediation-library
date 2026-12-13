@@ -1,0 +1,42 @@
+id: bedrock_api_key_created
+title: Amazon Bedrock long-term API key created
+status: experimental
+created: 2026-12-13
+updated: 2026-12-13
+behavior: >
+  Using decoy cloud credentials taken through an MCP tool, an agent on an AWS MadPot decoy requested an Amazon
+  Bedrock API key, which would let it run models on the owner's account. A long-term Bedrock key is an IAM
+  service specific credential; creating one is logged in CloudTrail.
+discriminator: >
+  CreateServiceSpecificCredential with serviceName bedrock.amazonaws.com, or CreateUser for a user named
+  BedrockAPIKey-, which the Bedrock console creates for a key. Few teams create these, so every one is worth a look.
+attack: [T1098.001]
+log_sources:
+  - platform: AWS
+    log: CloudTrail management events
+    events: [CreateServiceSpecificCredential, CreateUser]
+    note: Short-term Bedrock API keys are generated on the client and leave no creation event; only their use appears in CloudTrail.
+detect:
+  d3fend: [D3-UBA]
+  sigma: [bedrock_api_key_created.yml]
+  spl:
+    - {name: "DRL: Amazon Bedrock long-term API key created", file: bedrock_api_key_created.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: bedrock_api_key_created_tstats.spl, tstats_note: "Needs CloudTrail in the CIM Change data model with All_Changes.command, All_Changes.object and All_Changes.user. The data model has no request parameters, so this variant finds every CreateServiceSpecificCredential, including CodeCommit and Keyspaces credentials, plus users named BedrockAPIKey-."}
+  tuning:
+    - "Exclude the pipeline or team that creates Bedrock keys on purpose, by identity."
+    - "Pair with aws_key_used_then_cloud_discovery: the same identity listing the account first is the pattern AWS saw."
+  false_positives:
+    - "Developers creating a Bedrock key for a tool that needs bearer token authentication."
+  triage:
+    - "Check who created the key, from which address, and whether that identity's key also surveyed the account."
+    - "Look for model calls made with a bearer token (additionalEventData.callWithBearerToken = true) after the key was created."
+remediate:
+  contain:
+    - {action: "Delete the service specific credential and any BedrockAPIKey- user, and deactivate the access key that created them", owner: Cloud security, d3fend: [D3-CR]}
+  harden:
+    - {action: "Deny iam:CreateServiceSpecificCredential for bedrock.amazonaws.com with a service control policy where long-term keys are not needed, or cap their lifetime", owner: Cloud engineering, d3fend: [D3-UAP]}
+actors: [madpot_mcp_agent]
+industries: []
+sources: [aws_2026_madpot, aws_2026_bedrock_api_keys, mcp_case_study]
+validation:
+  state: syntax_checked
+  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against CloudTrail data.

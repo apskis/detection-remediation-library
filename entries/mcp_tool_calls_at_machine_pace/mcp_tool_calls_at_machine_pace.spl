@@ -1,0 +1,10 @@
+`drl_mcp_gateway` method IN ("tools/list", "tools/call")
+| eval public_src=if(cidrmatch("10.0.0.0/8", src) OR cidrmatch("172.16.0.0/12", src) OR cidrmatch("192.168.0.0/16", src) OR cidrmatch("100.64.0.0/10", src) OR cidrmatch("127.0.0.0/8", src), 0, 1)
+| sort 0 session_id _time
+| streamstats current=f last(_time) as prev_time by session_id
+| eval gap=if(method="tools/call", _time - prev_time, null())
+| bin _time span=1m
+| stats count(eval(method="tools/call")) as tool_calls count(eval(method="tools/list")) as tool_lists count(eval(gap<0.5)) as sub_second_calls dc(tool_name) as distinct_tools values(tool_name) as tools max(public_src) as public_src values(src) as sources by _time session_id
+| where tool_calls>=10 OR (public_src=1 AND tool_calls>=1)
+| eval reason=case(tool_calls>=10 AND public_src=1, "machine pace from the internet", tool_calls>=10, "machine pace", true(), "tool call from the internet")
+| table _time session_id sources reason tool_calls sub_second_calls tool_lists distinct_tools tools

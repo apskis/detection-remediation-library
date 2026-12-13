@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "Techniques used by actors relevant to government and education. Library v0.8.0.",
+  "description": "Techniques used by actors relevant to government and education. Library v0.9.0.",
   "sorting": 3,
   "hideDisabled": false,
   "techniques": [
