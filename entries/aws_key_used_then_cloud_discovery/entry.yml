@@ -41,5 +41,5 @@ actors: [madpot_mcp_agent]
 industries: []
 sources: [aws_2026_madpot, mcp_case_study]
 validation:
-  state: syntax_checked
-  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against CloudTrail data.
+  state: lab_tested
+  notes: "Lab tested in December 2026 in Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) with the shipped macros, lookups and saved searches: the SPL search fired on synthetic events built from the cited reporting, and the tstats variant parsed and ran against stand in data models with CIM names. Sigma checked and converted to SPL with pySigma. Not yet run against production data."

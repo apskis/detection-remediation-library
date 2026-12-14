@@ -49,5 +49,5 @@ actors: [vortex]
 industries: [life_sciences]
 sources: [unit42_2026_dialing_for_data, push_2026_phishing_panel]
 validation:
-  state: syntax_checked
-  notes: Sigma parsed and converted to SPL with pySigma; the SPL is built from the published naming patterns and has not been run against DNS or proxy data.
+  state: lab_tested
+  notes: "Lab tested in December 2026 in Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) with the shipped macros, lookups and saved searches: the SPL search fired on synthetic events built from the cited reporting, and the tstats variant parsed and ran against stand in data models with CIM names. Sigma checked and converted to SPL with pySigma. Not yet run against production data. Built from the published naming patterns; fill drl_org_names.csv and drl_org_domains.csv first, or it cannot return anything."

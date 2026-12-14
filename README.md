@@ -218,9 +218,14 @@ vishing crew that later deploys ransomware, lists both.
 
 ## Status
 
-Version 0.9.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
-documentation. **No search has been run against production data yet**, so each entry is marked `experimental` with
-validation state `syntax_checked`. Treat thresholds as starting points.
+Version 0.10.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+documentation. Every entry has validation state `lab_tested`: in December 2026 the whole library was installed in
+Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) as the bundle ships, macros,
+lookups and saved searches included. Each SPL search parsed, ran and fired on synthetic events built from the cited
+reporting, and each tstats variant parsed and ran against stand in data models with CIM names. That testing fixed
+two searches that fired but reported the wrong detail. **No search has been run against production data yet**, so
+the Sigma rules stay `experimental`. Synthetic events show a search can fire, not how noisy it is in your
+environment, so treat thresholds as starting points.
 
 ## Adding to the library
 

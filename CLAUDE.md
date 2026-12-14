@@ -13,5 +13,6 @@ April asks.
 - Run `python tools/validate.py` before every commit; it must report 0 errors.
 - When a D3FEND or ATT&CK mapping does not fit, leave it out rather than force it. Check definitions in
   `data/d3fend_ids.json` and `data/attack_ids.json`, and refresh them with `python tools/refresh_mitre.py`.
-- Mark an entry `tested` only after it has run against real data, and say where in `validation.notes` without
-  naming the organization.
+- Validation states: `lab_tested` once its searches have fired in a lab Splunk on synthetic events built from the cited
+  reporting; `production_tested` only after it has run against real data. Say how and where in `validation.notes`,
+  without naming the organization.

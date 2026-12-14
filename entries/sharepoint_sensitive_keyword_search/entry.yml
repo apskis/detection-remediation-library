@@ -35,5 +35,5 @@ actors: [helix]
 industries: [life_sciences, manufacturing, financial_services, technology]
 sources: [gtig_2026_blackfile, unit42_2026_blackfile, crowdstrike_2026_cordial_spider, ms_purview_audit_search, helix_case_study]
 validation:
-  state: syntax_checked
-  notes: Sigma parsed and converted to SPL with pySigma; query text field name needs confirming against tenant data.
+  state: lab_tested
+  notes: "Lab tested in December 2026 in Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) with the shipped macros, lookups and saved searches: the SPL search fired on synthetic events built from the cited reporting, and the tstats variant parsed and ran against stand in data models with CIM names. Sigma checked and converted to SPL with pySigma. Not yet run against production data. The query text field name still needs confirming against tenant data."

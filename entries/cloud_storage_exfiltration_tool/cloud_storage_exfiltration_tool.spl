@@ -2,7 +2,7 @@
     OR (process="* copy *" (process="*--include-from*" OR process="*--filter-from*" OR process="*--multi-thread-streams*" OR process="*--max-age*")))
 | eval process_name=if(match(process, "(?i)--(include-from|filter-from|multi-thread-streams|max-age)") AND NOT match(process_name, "(?i)^rclone\.exe$"), process_name." (rclone arguments)", process_name)
 | eval tool=lower(process_name)
-| rex field=process "(?i)(?<destination>(s3|b2|https?|sftp|scp)://\S+|[\w\-]+:[\w\-/\.]+\s*$)"
+| rex field=process "(?i)(?<destination>(s3|b2|https?|sftp|scp)://\S+|(?<=\s)[\w\-]+:[\w\-/\.]*(?=\s|$))"
 | stats count min(_time) as first_seen max(_time) as last_seen values(destination) as destinations values(process) as commands values(parent_process_name) as parents values(user) as users by dest tool
 | convert ctime(first_seen) ctime(last_seen)
 | table first_seen last_seen dest tool destinations users parents commands count
