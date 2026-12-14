@@ -2,7 +2,7 @@ id: veeam_credential_database_queried
 title: Veeam configuration database opened or changed from the command line
 status: experimental
 created: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-14
 behavior: >
   Affiliates connect to the local Veeam SQL instance with sqlcmd and Windows authentication, read the stored
   credentials table, and decrypt the passwords with Veeam's own library. With those accounts they reach backup
@@ -17,7 +17,7 @@ log_sources:
   - platform: Veeam Backup and Replication servers (EDR or Sysmon)
     log: Process creation
     events: ["sqlcmd -S \"(local)\\VEEAM\" -E", "sqlcmd ... -Q \"USE VeeamBackup; ...\"", "Add-Type ... Veeam.Backup.Common.dll"]
-    note: Queries typed into an interactive sqlcmd session do not show on the command line; the connection itself does. SQL Server audit on the Veeam instance shows the SELECT.
+    note: Queries typed into an interactive sqlcmd session do not show on the command line; the connection itself does. SQL Server audit on the Veeam instance shows the SELECT. Qilin affiliates ran the same query inside base64 encoded PowerShell (Trend Micro, 2025), which this rule does not see; PowerShell script block logging (4104) does.
 detect:
   d3fend: [D3-PSA]
   sigma: [veeam_credential_database_queried.yml]
@@ -40,7 +40,7 @@ remediate:
     - {action: "Keep immutable or offline backup copies that Veeam credentials alone cannot delete", owner: Backup operations, sources: [sophos_2026_ungentlemanly, unit42_2026_gentlemen]}
 actors: [gentlemen]
 industries: [life_sciences, manufacturing, financial_services, technology, government_education]
-sources: [groupib_2026_hastalamuerte]
+sources: [groupib_2026_hastalamuerte, trend_2025_agenda_linux_on_windows]
 validation:
   state: lab_tested
   notes: "Lab tested in December 2026 in Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) with the shipped macros, lookups and saved searches: the SPL search fired on synthetic events built from the cited reporting, and the tstats variant parsed and ran against stand in data models with CIM names. Sigma checked and converted to SPL with pySigma. Not yet run against production data. Built from commands Group-IB recovered from affiliate chats and intrusions."

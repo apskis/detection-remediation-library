@@ -1,6 +1,6 @@
 id: madpot_agent_team
 name: MadPot agent team
-updated: 2026-12-13
+updated: 2026-12-14
 summary: >
   An unnamed operator that AWS watched through one of its MadPot honeypots: a decoy that looked like an exposed AI
   model server. The operator ran a team of its own AI agents on the decoy's compute and tasked them with password
@@ -30,14 +30,20 @@ procedures:
   - stage: Password guessing
     description: Tasked the agents with password guessing against FTP servers. The guessing hits third parties; the owner of the model server sees it as tasking in the prompts.
     attack: [T1110.001]
-    coverage: detected
-    entries: [model_prompt_attack_tasking]
+    coverage: gap
+    gap_note: >
+      Counted with Compute hijacking: model_prompt_attack_tasking catches the order in the prompt, not the guessing.
+      The guessing itself runs from your model server against other people's FTP servers, and AWS does not describe
+      that traffic closely enough to write a rule.
     sources: [aws_2026_madpot]
   - stage: Scanning
     description: Tasked the agents with using Telnet to find open ports, and had them share scan results in a chat channel. Seen by the model server's owner as tasking in the prompts.
     attack: [T1595]
-    coverage: detected
-    entries: [model_prompt_attack_tasking]
+    coverage: gap
+    gap_note: >
+      Counted with Compute hijacking: model_prompt_attack_tasking catches the order in the prompt, not the scan. The
+      Telnet scanning itself runs from your model server, and AWS does not describe that traffic closely enough to
+      write a rule.
     sources: [aws_2026_madpot]
 
 sources: [aws_2026_madpot]

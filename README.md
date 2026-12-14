@@ -104,7 +104,8 @@ affiliate; the entries cover the endpoint steps that recur across reports.
 | EDR killer drivers | T1685, T1068, T1543.003 | Detected | `kernel_driver_service_created_by_command` |
 | Event logs cleared | T1685.005 | Detected | `windows_event_logs_cleared_by_command` |
 | WDigest caching, Restricted Admin and RDP turned on | T1112, T1003.001, T1021.001 | Detected | `credential_caching_or_rdp_enabled_by_registry_command` |
-| Browser and backup credentials through GPO | T1555.003, T1484.001 | Gap (planned) | |
+| Browser passwords through a GPO logon script | T1555.003, T1484.001 | Gap (planned) | |
+| Veeam credentials through encoded PowerShell | T1555 | Gap (planned) | `veeam_credential_database_queried` does not see an encoded command |
 | Domain database copied | T1003.003 | Gap (planned) | |
 | Encryptor spread with PsExec | T1021.002, T1570, T1569.002 | Detected | `remote_spread_with_psexec_or_share_preparation` |
 | Data copied to cloud storage | T1567.002 | Detected | `cloud_storage_exfiltration_tool` |
@@ -162,8 +163,8 @@ brainstorming have no ATT&CK technique that fits, so they are in the actor's sum
 | Stage | ATT&CK | Coverage | Entry |
 | --- | --- | --- | --- |
 | Agents run on an exposed model server | T1496.001 | Detected | `model_server_reached_from_internet`, `model_prompt_attack_tasking` |
-| Password guessing against FTP servers | T1110.001 | Detected (as tasking in prompts) | `model_prompt_attack_tasking` |
-| Port finding with Telnet | T1595 | Detected (as tasking in prompts) | `model_prompt_attack_tasking` |
+| Password guessing against FTP servers | T1110.001 | Gap (the order in the prompt is counted with the first row) | |
+| Port finding with Telnet | T1595 | Gap (the order in the prompt is counted with the first row) | |
 
 ### MadPot MCP agent
 
@@ -218,7 +219,7 @@ vishing crew that later deploys ransomware, lists both.
 
 ## Status
 
-Version 0.10.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+Version 0.10.1. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
 documentation. Every entry has validation state `lab_tested`: in December 2026 the whole library was installed in
 Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) as the bundle ships, macros,
 lookups and saved searches included. Each SPL search parsed, ran and fired on synthetic events built from the cited

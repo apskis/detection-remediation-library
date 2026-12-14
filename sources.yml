@@ -334,14 +334,14 @@ unit42_2026_gentlemen:
 sophos_2026_ungentlemanly:
   title: "Ungentlemanly behavior: Insights into a ransomware operation"
   publisher: Sophos Counter Threat Unit
-  date: "2026"
+  date: 2026-09-01
   url: https://www.sophos.com/en-us/blog/ungentlemanly-behavior-insights-into-a-ransomware-operation
   kind: threat_report
   admiralty: B2
 sophos_gold_sherwood:
   title: "GOLD SHERWOOD threat profile"
   publisher: Sophos Counter Threat Unit
-  date: "2026"
+  date: "undated, accessed 2026-12-14"
   url: https://www.sophos.com/en-us/threat-profiles/gold-sherwood
   kind: threat_report
   admiralty: B2

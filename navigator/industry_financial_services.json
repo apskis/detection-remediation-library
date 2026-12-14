@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "Techniques used by actors relevant to financial services. Library v0.10.0.",
+  "description": "Techniques used by actors relevant to financial services. Library v0.10.1.",
   "sorting": 3,
   "hideDisabled": false,
   "techniques": [
@@ -270,7 +270,7 @@
       "techniqueID": "T1484.001",
       "score": 2,
       "color": "#2e7d32",
-      "comment": "qilin: Credential access (browser and backup credentials); gentlemen: Lateral movement (Group Policy). Entries: gpo_or_netlogon_used_to_deploy_executable",
+      "comment": "qilin: Credential access (browser passwords); gentlemen: Lateral movement (Group Policy). Entries: gpo_or_netlogon_used_to_deploy_executable",
       "enabled": true,
       "showSubtechniques": false
     },
@@ -342,7 +342,7 @@
       "techniqueID": "T1555",
       "score": 2,
       "color": "#2e7d32",
-      "comment": "gentlemen: Credential access (backup credentials). Entries: veeam_credential_database_queried",
+      "comment": "qilin: Credential access (backup credentials); gentlemen: Credential access (backup credentials). Entries: veeam_credential_database_queried",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -350,7 +350,7 @@
       "techniqueID": "T1555.003",
       "score": 0,
       "color": "#c62828",
-      "comment": "qilin: Credential access (browser and backup credentials)",
+      "comment": "qilin: Credential access (browser passwords)",
       "enabled": true,
       "showSubtechniques": false
     },
