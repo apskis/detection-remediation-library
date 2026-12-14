@@ -6,7 +6,7 @@
     match(process, "(?i)Gupdate[SU]"), "Run key persistence",
     match(process, "(?i)DefSvc|UpdateSvc"), "remote spread service",
     true(), "remote spread task")
-| rex field=process max_match=20 "(?i)(?:/s\s+|\\\\\\\\)(?<target_host>[^\\\\\s\"]+)"
+| rex field=process max_match=20 "(?i)(?:/s\s+|\bsc(?:\.exe)?\"?\s+\\\\\\\\)(?<target_host>[^\\\\\s\"]+)"
 | stats count min(_time) as first_seen values(artifact) as artifacts values(target_host) as targets values(process) as commands values(parent_process_name) as parents values(user) as users by dest
 | eval target_count=mvcount(targets)
 | convert ctime(first_seen)

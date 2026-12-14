@@ -34,8 +34,10 @@ SIGMA
   The hand written SPL in splunk/ is preferred for correlations, because it keeps event order and sliding windows.
 
 STATUS
-  Every rule is syntax checked and converts cleanly. None has been run against production data yet; see the
-  validation field of each entry in library.json. Treat thresholds as starting points.
+  Every rule is syntax checked and converts cleanly. Every SPL search was installed and run in Splunk Enterprise 10.6
+  (free trial, in Docker inside a Claude Code cloud container) and fired on synthetic events built from the cited
+  reporting; the tstats variants ran against stand in CIM data models. None has been run against production data
+  yet; see the validation field of each entry in library.json. Treat thresholds as starting points.
 
 SOURCES
   Public reporting only. Each entry lists its sources in library.json.

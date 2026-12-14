@@ -41,5 +41,5 @@ actors: [qilin, gentlemen]
 industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [talos_2025_qilin, talos_2026_qilin_edr_killer, trend_2025_agenda_linux_on_windows, blackpoint_2025_qilin_byovd, eset_2026_gentlemen_edr_killers, securelist_2026_gentlemen, sophos_2026_ungentlemanly, acronis_2026_gentlemen]
 validation:
-  state: syntax_checked
-  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.
+  state: lab_tested
+  notes: "Lab tested in December 2026 in Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) with the shipped macros, lookups and saved searches: the SPL search fired on synthetic events built from the cited reporting, and the tstats variant parsed and ran against stand in data models with CIM names. Sigma checked and converted to SPL with pySigma. Not yet run against production data."

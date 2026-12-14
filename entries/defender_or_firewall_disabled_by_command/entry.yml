@@ -44,5 +44,5 @@ actors: [gentlemen]
 industries: [life_sciences, manufacturing, financial_services, technology, government_education]
 sources: [checkpoint_2026_gentlemen_dfir, msft_2026_gentlemen, trend_2025_gentlemen, groupib_2026_hastalamuerte, sophos_2026_ungentlemanly, securelist_2026_gentlemen]
 validation:
-  state: syntax_checked
-  notes: Sigma checked and converted to SPL with pySigma; SPL and tstats searches reviewed but not yet run against endpoint data.
+  state: lab_tested
+  notes: "Lab tested in December 2026 in Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) with the shipped macros, lookups and saved searches: the SPL search fired on synthetic events built from the cited reporting, and the tstats variant parsed and ran against stand in data models with CIM names. Sigma checked and converted to SPL with pySigma. Not yet run against production data."
