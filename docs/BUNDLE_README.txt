@@ -10,7 +10,9 @@ WHAT IS IN HERE
                           (approved remote access tools, lowercase process names), and drl_org_names.csv
                           plus drl_org_domains.csv (your brand tokens and your own domains, for the lure
                           domain search; fill both before enabling it), and drl_model_servers.csv (your
-                          self hosted model servers that listen on a port other than Ollama's 11434).
+                          self hosted model servers that listen on a port other than Ollama's 11434),
+                          and drl_veeam_servers.csv (your Veeam backup servers, for the tstats variant of
+                          the Veeam PowerShell search).
   splunk/spl/             The same searches as plain .spl files, to paste into the search bar.
   splunk/spl/tstats/      Every search again, written for CIM accelerated data models with tstats. Use these
                           when your data is mapped to the CIM and the data models are accelerated. Each saved

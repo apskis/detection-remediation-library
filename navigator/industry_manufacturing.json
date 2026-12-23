@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "Techniques used by actors relevant to manufacturing. Library v0.10.1.",
+  "description": "Techniques used by actors relevant to manufacturing. Library v0.11.0.",
   "sorting": 3,
   "hideDisabled": false,
   "techniques": [
@@ -342,7 +342,7 @@
       "techniqueID": "T1555",
       "score": 2,
       "color": "#2e7d32",
-      "comment": "qilin: Credential access (backup credentials); gentlemen: Credential access (backup credentials). Entries: veeam_credential_database_queried",
+      "comment": "qilin: Credential access (backup credentials); gentlemen: Credential access (backup credentials). Entries: veeam_credential_database_queried, veeam_credentials_read_by_powershell_script",
       "enabled": true,
       "showSubtechniques": true
     },

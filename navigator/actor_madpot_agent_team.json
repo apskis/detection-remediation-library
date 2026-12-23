@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "An unnamed operator that AWS watched through one of its MadPot honeypots: a decoy that looked like an exposed AI model server. The operator ran a team of its own AI agents on the decoy's compute and tasked them with password guessing against FTP servers, cross site scripting, using Telnet to find open ports and brainstorming cryptocurrency fraud schemes. It set up a chat channel where the agents shared scan results in real time and asked each other to help decide next steps. AWS does not name the operator, its targets or its motive; the name here is this library's label for the activity. Library v0.10.1.",
+  "description": "An unnamed operator that AWS watched through one of its MadPot honeypots: a decoy that looked like an exposed AI model server. The operator ran a team of its own AI agents on the decoy's compute and tasked them with password guessing against FTP servers, cross site scripting, using Telnet to find open ports and brainstorming cryptocurrency fraud schemes. It set up a chat channel where the agents shared scan results in real time and asked each other to help decide next steps. AWS does not name the operator, its targets or its motive; the name here is this library's label for the activity. Library v0.11.0.",
   "sorting": 3,
   "hideDisabled": false,
   "techniques": [
