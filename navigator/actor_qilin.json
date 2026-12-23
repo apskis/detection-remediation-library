@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "Ransomware as a service operating since 2022, first as Agenda. Affiliates keep most of each ransom and use double extortion: they steal data, then encrypt Windows, Linux and VMware ESXi systems. Access usually comes from valid VPN credentials without MFA or from exploited edge devices; affiliates then spread with PsExec and Group Policy, kill EDR with vulnerable drivers, clear logs and delete backups. Healthcare is a steady share of its victims, including the 2024 attack on the UK pathology provider Synnovis. Library v0.10.1.",
+  "description": "Ransomware as a service operating since 2022, first as Agenda. Affiliates keep most of each ransom and use double extortion: they steal data, then encrypt Windows, Linux and VMware ESXi systems. Access usually comes from valid VPN credentials without MFA or from exploited edge devices; affiliates then spread with PsExec and Group Policy, kill EDR with vulnerable drivers, clear logs and delete backups. Healthcare is a steady share of its victims, including the 2024 attack on the UK pathology provider Synnovis. Library v0.11.0.",
   "sorting": 3,
   "hideDisabled": false,
   "techniques": [
@@ -132,9 +132,9 @@
     },
     {
       "techniqueID": "T1555",
-      "score": 0,
-      "color": "#c62828",
-      "comment": "qilin: Credential access (backup credentials)",
+      "score": 2,
+      "color": "#2e7d32",
+      "comment": "qilin: Credential access (backup credentials). Entries: veeam_credentials_read_by_powershell_script",
       "enabled": true,
       "showSubtechniques": true
     },

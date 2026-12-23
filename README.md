@@ -105,7 +105,7 @@ affiliate; the entries cover the endpoint steps that recur across reports.
 | Event logs cleared | T1685.005 | Detected | `windows_event_logs_cleared_by_command` |
 | WDigest caching, Restricted Admin and RDP turned on | T1112, T1003.001, T1021.001 | Detected | `credential_caching_or_rdp_enabled_by_registry_command` |
 | Browser passwords through a GPO logon script | T1555.003, T1484.001 | Gap (planned) | |
-| Veeam credentials through encoded PowerShell | T1555 | Gap (planned) | `veeam_credential_database_queried` does not see an encoded command |
+| Veeam credentials through encoded PowerShell | T1555 | Detected | `veeam_credentials_read_by_powershell_script` |
 | Domain database copied | T1003.003 | Gap (planned) | |
 | Encryptor spread with PsExec | T1021.002, T1570, T1569.002 | Detected | `remote_spread_with_psexec_or_share_preparation` |
 | Data copied to cloud storage | T1567.002 | Detected | `cloud_storage_exfiltration_tool` |
@@ -219,14 +219,14 @@ vishing crew that later deploys ransomware, lists both.
 
 ## Status
 
-Version 0.10.1. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
+Version 0.11.0. Every Sigma rule passes `sigma check` and converts to SPL. Log field names were checked against vendor
 documentation. Every entry has validation state `lab_tested`: in December 2026 the whole library was installed in
 Splunk Enterprise 10.6 (free trial, run in Docker inside a Claude Code cloud container) as the bundle ships, macros,
 lookups and saved searches included. Each SPL search parsed, ran and fired on synthetic events built from the cited
 reporting, and each tstats variant parsed and ran against stand in data models with CIM names. That testing fixed
 two searches that fired but reported the wrong detail. **No search has been run against production data yet**, so
 the Sigma rules stay `experimental`. Synthetic events show a search can fire, not how noisy it is in your
-environment, so treat thresholds as starting points.
+environment, so treat thresholds as starting points. The Veeam PowerShell entry added in 0.11.0 was lab tested the same way in Splunk Enterprise 10.9.
 
 ## Adding to the library
 

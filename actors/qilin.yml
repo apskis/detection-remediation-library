@@ -1,6 +1,6 @@
 id: qilin
 name: Qilin
-updated: 2026-12-14
+updated: 2026-12-23
 summary: >
   Ransomware as a service operating since 2022, first as Agenda. Affiliates keep most of each ransom and use double
   extortion: they steal data, then encrypt Windows, Linux and VMware ESXi systems. Access usually comes from valid VPN
@@ -113,11 +113,8 @@ procedures:
   - stage: Credential access (backup credentials)
     description: Base64 encoded PowerShell queried the Credentials, BackupRepositories and WinServers tables of several Veeam databases and decrypted the stored passwords.
     attack: [T1555]
-    coverage: gap
-    gap_note: >
-      Planned. veeam_credential_database_queried, written for The Gentlemen, does not catch this: it matches sqlcmd or
-      Veeam.Backup.Common.dll on the command line, and an encoded PowerShell command shows neither. Needs PowerShell
-      script block logging (4104) or SQL Server audit on the Veeam instance.
+    coverage: detected
+    entries: [veeam_credentials_read_by_powershell_script]
     sources: [trend_2025_agenda_linux_on_windows]
   - stage: Credential access (domain database)
     description: The domain database copied with ntdsutil install from media into a temp folder.

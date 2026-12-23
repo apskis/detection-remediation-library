@@ -2,7 +2,7 @@ id: veeam_credential_database_queried
 title: Veeam configuration database opened or changed from the command line
 status: experimental
 created: 2026-12-10
-updated: 2026-12-14
+updated: 2026-12-23
 behavior: >
   Affiliates connect to the local Veeam SQL instance with sqlcmd and Windows authentication, read the stored
   credentials table, and decrypt the passwords with Veeam's own library. With those accounts they reach backup
@@ -17,7 +17,7 @@ log_sources:
   - platform: Veeam Backup and Replication servers (EDR or Sysmon)
     log: Process creation
     events: ["sqlcmd -S \"(local)\\VEEAM\" -E", "sqlcmd ... -Q \"USE VeeamBackup; ...\"", "Add-Type ... Veeam.Backup.Common.dll"]
-    note: Queries typed into an interactive sqlcmd session do not show on the command line; the connection itself does. SQL Server audit on the Veeam instance shows the SELECT. Qilin affiliates ran the same query inside base64 encoded PowerShell (Trend Micro, 2025), which this rule does not see; PowerShell script block logging (4104) does.
+    note: Queries typed into an interactive sqlcmd session do not show on the command line; the connection itself does. SQL Server audit on the Veeam instance shows the SELECT. Qilin affiliates ran the same query inside base64 encoded PowerShell (Trend Micro, 2025), which this rule does not see; veeam_credentials_read_by_powershell_script catches it in script block logs (4104).
 detect:
   d3fend: [D3-PSA]
   sigma: [veeam_credential_database_queried.yml]

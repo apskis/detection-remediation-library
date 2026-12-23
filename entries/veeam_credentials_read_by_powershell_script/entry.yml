@@ -1,0 +1,52 @@
+id: veeam_credentials_read_by_powershell_script
+title: Veeam stored credentials read by a PowerShell script
+status: experimental
+created: 2026-12-23
+updated: 2026-12-23
+behavior: >
+  Qilin affiliates ran base64 encoded PowerShell on Veeam servers. Decoded, the scripts queried the Credentials,
+  BackupRepositories and WinServers tables of several VeeamBackup databases and decrypted the stored passwords,
+  which gave them domain admin, service and local administrator accounts across the estate before encryption.
+discriminator: >
+  A PowerShell script block that names the VeeamBackup database together with a table that holds credentials or
+  the hosts they unlock, written the way SQL names it ([Credentials], dbo.Credentials, FROM Credentials). Veeam's
+  own services do not send SQL through script blocks, and module cmdlets such as Get-VBRCredentials do not match.
+  Script block logging records the decoded script, so base64 on the command line does not hide it.
+attack: [T1555, T1059.001]
+log_sources:
+  - platform: Veeam Backup and Replication servers
+    log: PowerShell Operational log, script block logging
+    events: ["4104 ScriptBlockText naming VeeamBackup and Credentials, BackupRepositories or WinServers"]
+    note: Script block logging must be on (Group Policy, Turn on PowerShell Script Block Logging). Long scripts arrive in several 4104 events that share a ScriptBlockId, so the searches join the parts before they match.
+  - platform: Veeam Backup and Replication servers (EDR or Sysmon)
+    log: Process creation
+    events: ["powershell.exe -e", "powershell.exe -EncodedCommand"]
+    note: The tstats variant uses this weaker signal, because no CIM data model holds script blocks. It needs the Veeam servers listed in drl_veeam_servers.csv.
+detect:
+  d3fend: [D3-SEA]
+  sigma: [veeam_credentials_read_by_powershell_script.yml]
+  spl:
+    - {name: "DRL: Veeam stored credentials read by a PowerShell script", file: veeam_credentials_read_by_powershell_script.spl, schedule: "*/15 * * * *", earliest: "-30m", tstats: veeam_credentials_read_by_powershell_script_tstats.spl, tstats_note: "No CIM data model holds script blocks, so this variant looks for encoded PowerShell on the hosts in drl_veeam_servers.csv, from Endpoint.Processes with the full command line in Processes.process. It cannot see what the script did; use it where script block logs are not indexed, and pivot to the host's 4104 events."}
+  tuning:
+    - The Sigma rule matches one 4104 event at a time, so it misses a script whose database name and table fall in different parts; the SPL search joins the parts by ScriptBlockId first.
+    - Exclude documented Veeam maintenance scripts by ScriptBlockId hash or script path and by user, not by table name.
+    - Fill drl_veeam_servers.csv for the tstats variant; an empty lookup returns nothing.
+  false_positives:
+    - Veeam support cases or migration scripts that query the configuration database directly.
+  triage:
+    - Read the full script from the joined 4104 events and note which databases and tables it read.
+    - Treat every credential stored in those Veeam databases as stolen, and check each account's sign ins since the script ran.
+    - Look for the process that launched PowerShell, often a remote management tool, and the account it ran as.
+remediate:
+  contain:
+    - {action: "Rotate every credential stored in the Veeam databases the script read, starting with domain admin and service accounts", owner: Backup operations, d3fend: [D3-CRO]}
+    - {action: "Isolate the Veeam server and confirm the backup repositories are intact and immutable copies exist", owner: Incident response, d3fend: [D3-NI]}
+  harden:
+    - {action: "Turn on PowerShell script block logging on Veeam servers and forward event 4104", owner: Endpoint engineering, d3fend: [D3-ACH]}
+    - {action: "Keep the Veeam server out of the production domain or in a separate management tier, and use accounts stored in Veeam only for backup", owner: Backup operations, d3fend: [D3-UAP], sources: [groupib_2026_hastalamuerte]}
+actors: [qilin]
+industries: [life_sciences, manufacturing, financial_services, technology, government_education]
+sources: [trend_2025_agenda_linux_on_windows]
+validation:
+  state: lab_tested
+  notes: "Lab tested in December 2026 in Splunk Enterprise 10.9.0.3 (free trial, run in Docker inside a Claude Code cloud container) with the shipped macros, lookups and saved searches. Synthetic 4104 events built from the Trend Micro reporting: the SPL search fired on a script split across two events and on a single event script, and stayed silent on a Veeam admin script (Get-VBRCredentials, VeeamBackupSvc) and on a Get-Credential script. The tstats variant fired on encoded PowerShell from a host in drl_veeam_servers.csv, against a stand in Endpoint data model with CIM names, and skipped the same command on a workstation. The Sigma rule converts to SPL and fired on the single event script only, because Sigma matches one event at a time. Not yet run against production data."
